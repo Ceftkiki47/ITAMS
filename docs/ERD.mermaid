@@ -1,0 +1,220 @@
+erDiagram
+    ROLES ||--o{ USERS : "assigned to"
+    ROLES ||--o{ ROLE_PERMISSIONS : has
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : granted_in
+    DEPARTMENTS ||--o{ USERS : "belongs to"
+
+    CATEGORIES ||--o{ ASSETS : classifies
+    BRANDS ||--o{ ASSETS : classifies
+    SUPPLIERS ||--o{ ASSETS : supplies
+    LOCATIONS ||--o{ ASSETS : stores
+    DEPARTMENTS ||--o{ ASSETS : owns
+
+    SUPPLIERS ||--o{ INCOMING_TRANSACTIONS : supplies
+    USERS ||--o{ INCOMING_TRANSACTIONS : "PIC"
+    INCOMING_TRANSACTIONS ||--o{ INCOMING_TRANSACTION_DETAILS : contains
+    ASSETS ||--o{ INCOMING_TRANSACTION_DETAILS : references
+
+    ASSETS ||--o{ OUTGOING_TRANSACTIONS : "subject of"
+    USERS ||--o{ OUTGOING_TRANSACTIONS : "PIC"
+
+    USERS ||--o{ BORROWINGS : requests
+    USERS ||--o{ BORROWINGS : approves
+    BORROWINGS ||--o{ BORROWING_DETAILS : contains
+    ASSETS ||--o{ BORROWING_DETAILS : "is borrowed as"
+    BORROWING_DETAILS ||--o| RETURNS : "returned via"
+    USERS ||--o{ RETURNS : verifies
+
+    ASSETS ||--o{ MAINTENANCE : undergoes
+    USERS ||--o{ MAINTENANCE : reports
+    USERS ||--o{ MAINTENANCE : "handles (technician)"
+
+    DEPARTMENTS ||--o{ PROJECTS : owns
+    USERS ||--o{ PROJECTS : "PIC"
+    PROJECTS ||--o{ ASSET_PROJECT_ALLOCATIONS : allocates
+    ASSETS ||--o{ ASSET_PROJECT_ALLOCATIONS : "used in"
+    USERS ||--o{ ASSET_PROJECT_ALLOCATIONS : "allocated by"
+    USERS ||--o{ ASSET_PROJECT_ALLOCATIONS : "released by"
+
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+        int role_id FK
+        int department_id FK
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    ROLES {
+        int id PK
+        string name
+        string description
+    }
+
+    PERMISSIONS {
+        int id PK
+        string code
+        string description
+    }
+
+    ROLE_PERMISSIONS {
+        int id PK
+        int role_id FK
+        int permission_id FK
+    }
+
+    CATEGORIES {
+        int id PK
+        string name
+        string description
+    }
+
+    BRANDS {
+        int id PK
+        string name
+    }
+
+    SUPPLIERS {
+        int id PK
+        string name
+        string contact_person
+        string phone
+        string email
+        string address
+    }
+
+    LOCATIONS {
+        int id PK
+        string name
+        string building
+        string floor
+        string room
+    }
+
+    DEPARTMENTS {
+        int id PK
+        string name
+    }
+
+    ASSETS {
+        int id PK
+        string asset_code UK
+        string name
+        int category_id FK
+        int brand_id FK
+        string model
+        string serial_number
+        date purchase_date
+        date warranty_until
+        int supplier_id FK
+        int location_id FK
+        int department_id FK
+        string status
+        string photo_url
+        string qr_code_url
+        decimal price
+        datetime created_at
+        datetime updated_at
+    }
+
+    INCOMING_TRANSACTIONS {
+        int id PK
+        string invoice_number
+        int supplier_id FK
+        date transaction_date
+        int pic_user_id FK
+        decimal total_amount
+        string notes
+    }
+
+    INCOMING_TRANSACTION_DETAILS {
+        int id PK
+        int incoming_transaction_id FK
+        int asset_id FK
+        int quantity
+        decimal unit_price
+        decimal subtotal
+    }
+
+    OUTGOING_TRANSACTIONS {
+        int id PK
+        int asset_id FK
+        string type
+        date transaction_date
+        int pic_user_id FK
+        string reason
+        string destination
+        decimal amount
+        string notes
+    }
+
+    BORROWINGS {
+        int id PK
+        int user_id FK
+        date request_date
+        int approved_by FK
+        date approval_date
+        string status
+        string purpose
+        date expected_return_date
+    }
+
+    BORROWING_DETAILS {
+        int id PK
+        int borrowing_id FK
+        int asset_id FK
+        string condition_on_borrow
+        string notes
+    }
+
+    RETURNS {
+        int id PK
+        int borrowing_detail_id FK
+        date return_date
+        string condition_on_return
+        int verified_by FK
+        string notes
+    }
+
+    MAINTENANCE {
+        int id PK
+        int asset_id FK
+        int reported_by FK
+        string issue_description
+        string vendor
+        int technician_id FK
+        decimal cost
+        string status
+        date start_date
+        date end_date
+        string notes
+    }
+
+    PROJECTS {
+        int id PK
+        string code UK
+        string name
+        int department_id FK
+        int pic_user_id FK
+        string description
+        date start_date
+        date end_date_planned
+        date end_date_actual
+        string status
+    }
+
+    ASSET_PROJECT_ALLOCATIONS {
+        int id PK
+        int asset_id FK
+        int project_id FK
+        int allocated_by FK
+        date allocation_date
+        int released_by FK
+        date release_date
+        string condition_on_release
+        string status
+        string notes
+    }

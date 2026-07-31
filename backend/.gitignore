@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+uploads/photos/*
+uploads/qrcodes/*
+!uploads/photos/.gitkeep
+!uploads/qrcodes/.gitkeep

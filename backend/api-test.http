@@ -1,0 +1,89 @@
+### ITAMS API Testing File
+### Pastikan server berjalan di http://localhost:3000 (npm run dev)
+
+# ==========================================
+# 1. AUTHENTICATION
+# ==========================================
+
+### 1.1. Login sebagai Admin
+# @name login
+POST http://localhost:3000/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@itams.com",
+  "password": "admin123"
+}
+
+### Ambil token dari respons login di atas dan simpan di variabel ini
+@token = {{login.response.body.data.accessToken}}
+
+### 1.2. Cek Profil (Me)
+GET http://localhost:3000/api/v1/auth/me
+Authorization: Bearer {{token}}
+
+
+# ==========================================
+# 2. MASTER DATA (KATEGORI & LOKASI)
+# ==========================================
+
+### 2.1. Tambah Kategori Baru
+# @name createCategory
+POST http://localhost:3000/api/v1/categories
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Laptop",
+  "description": "Perangkat Komputer Portabel"
+}
+
+@categoryId = {{createCategory.response.body.data.id}}
+
+### 2.2. Tambah Lokasi Baru
+# @name createLocation
+POST http://localhost:3000/api/v1/locations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Ruang Server Pusat",
+  "address": "Lantai 2, Gedung A"
+}
+
+@locationId = {{createLocation.response.body.data.id}}
+
+
+# ==========================================
+# 3. ASSET MANAGEMENT
+# ==========================================
+
+### 3.1. Buat Aset Baru
+POST http://localhost:3000/api/v1/assets
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "MacBook Pro M2 2023",
+  "category_id": {"tambahkan id baru untuk kategori"},
+  "location_id": {"tambahkan id baru untuk lokasi"},
+  "serial_number": "MBP-2023-XYZ123",
+  "price": 25000000
+}
+
+### 3.2. Lihat Daftar Aset
+GET http://localhost:3000/api/v1/assets
+Authorization: Bearer {{token}}
+
+
+# ==========================================
+# 4. DASHBOARD & REPORTS
+# ==========================================
+
+### 4.1. Lihat Ringkasan Dashboard
+GET http://localhost:3000/api/v1/dashboard/summary
+Authorization: Bearer {{token}}
+
+### 4.2. Download Laporan Aset (PDF) - Buka URL ini di Browser
+# Buka di browser: http://localhost:3000/api/v1/reports/assets/pdf
+# (Pastikan Anda mengirimkan header Authorization jika di browser, atau matikan sementara auth-nya untuk tes download)
