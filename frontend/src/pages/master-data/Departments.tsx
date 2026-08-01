@@ -37,7 +37,7 @@ const Departments: React.FC = () => {
         setMeta(res.meta || null);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to fetch departments');
+      toast.error(error.response?.data?.message || 'Gagal memuat daftar departemen');
     } finally {
       setLoading(false);
     }
@@ -71,15 +71,15 @@ const Departments: React.FC = () => {
     try {
       if (isEdit && currentId) {
         await DepartmentService.update(currentId, formData);
-        toast.success('Department updated successfully');
+        toast.success('Departemen berhasil diubah');
       } else {
         await DepartmentService.create(formData);
-        toast.success('Department created successfully');
+        toast.success('Departemen berhasil ditambahkan');
       }
       setShowModal(false);
       fetchData(currentPage);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to save department');
+      toast.error(error.response?.data?.message || 'Gagal menyimpan departemen');
     } finally {
       setIsSaving(false);
     }
@@ -95,7 +95,7 @@ const Departments: React.FC = () => {
     setIsDeleting(true);
     try {
       await DepartmentService.delete(deleteId);
-      toast.success('Department deleted successfully');
+      toast.success('Departemen berhasil dihapus');
       setShowConfirm(false);
       if (data.length === 1 && currentPage > 1) {
         setCurrentPage(currentPage - 1);
@@ -103,7 +103,7 @@ const Departments: React.FC = () => {
         fetchData(currentPage);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to delete department');
+      toast.error(error.response?.data?.message || 'Gagal menghapus departemen');
     } finally {
       setIsDeleting(false);
     }
@@ -113,11 +113,11 @@ const Departments: React.FC = () => {
     <div className="container-fluid p-0">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Departments</h4>
-          <p className="text-muted small mb-0">Manage organizational departments.</p>
+          <h4 className="fw-bold mb-1">Departemen</h4>
+          <p className="text-muted small mb-0">Kelola departemen organisasi.</p>
         </div>
         <Button variant="primary" className="btn-primary-custom text-white d-flex align-items-center gap-2" onClick={handleOpenAdd}>
-          <FontAwesomeIcon icon={faPlus} /> New Department
+          <FontAwesomeIcon icon={faPlus} /> Tambah Departemen
         </Button>
       </div>
 
@@ -125,14 +125,14 @@ const Departments: React.FC = () => {
         <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
           <div className="d-flex align-items-center gap-3">
             <h5 className="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Departments
+              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Departemen
             </h5>
             <Badge bg="primary" className="bg-opacity-10 text-primary px-3 py-2 fw-semibold border-0" style={{ borderRadius: '15px' }}>
               Total: {meta?.total ?? data.length}
             </Badge>
           </div>
           <div className="d-flex gap-3">
-            <InputGroup style={{ width: '250px' }}>
+            <InputGroup style={{ width: '250px' }} className="search-input-group">
               <InputGroup.Text className="bg-white border-end-0 text-muted" style={{ borderRadius: '15px 0 0 15px' }}>
                 <FontAwesomeIcon icon={faSearch} />
               </InputGroup.Text>
@@ -145,7 +145,7 @@ const Departments: React.FC = () => {
               />
             </InputGroup>
             <Button variant="outline-secondary" className="btn-refresh-custom d-flex align-items-center gap-2 px-3" onClick={() => fetchData(currentPage)}>
-              <FontAwesomeIcon icon={faSync} className={loading ? 'fa-spin' : ''} /> Refresh
+              <FontAwesomeIcon icon={faSync} className={loading ? 'fa-spin' : ''} /> Muat Ulang
             </Button>
           </div>
         </div>
@@ -154,8 +154,8 @@ const Departments: React.FC = () => {
             <thead className="bg-light text-muted" style={{ fontSize: '0.75rem' }}>
               <tr>
                 <th className="px-4 py-3 fw-bold">NO</th>
-                <th className="py-3 fw-bold">NAME</th>
-                <th className="py-3 fw-bold">DESCRIPTION</th>
+                <th className="py-3 fw-bold">NAMA</th>
+                <th className="py-3 fw-bold">DESKRIPSI</th>
                 <th className="text-end px-4 py-3 fw-bold">AKSI</th>
               </tr>
             </thead>
@@ -167,8 +167,8 @@ const Departments: React.FC = () => {
                   <td colSpan={4} className="p-0 border-0">
                     <EmptyState 
                       icon={faDatabase}
-                      title="No Departments Found" 
-                      description={searchTerm ? `No results match "${searchTerm}"` : "Get started by adding your first department."}
+                      title="Departemen Tidak Ditemukan" 
+                      description={searchTerm ? `Tidak ada hasil untuk "${searchTerm}"` : "Mulai dengan menambahkan departemen pertama Anda."}
                     />
                   </td>
                 </tr>
@@ -206,34 +206,34 @@ const Departments: React.FC = () => {
       <Modal show={showModal} onHide={() => setShowModal(false)} centered backdrop="static">
         <Form onSubmit={handleSubmit}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold">{isEdit ? 'Edit Department' : 'New Department'}</Modal.Title>
+            <Modal.Title className="h5 fw-bold">{isEdit ? 'Ubah Departemen' : 'Tambah Departemen'}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Department Name</Form.Label>
+              <Form.Label className="small fw-medium">Nama Departemen</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="e.g. Information Technology"
+                placeholder="cth. Teknologi Informasi"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
             </Form.Group>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Description</Form.Label>
+              <Form.Label className="small fw-medium">Deskripsi</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={3}
-                placeholder="Optional description"
+                placeholder="Deskripsi opsional"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Cancel</Button>
+            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Batal</Button>
             <Button variant="primary" type="submit" className="btn-primary-custom text-white" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save'}
+              {isSaving ? 'Menyimpan...' : 'Simpan'}
             </Button>
           </Modal.Footer>
         </Form>
@@ -241,8 +241,8 @@ const Departments: React.FC = () => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Delete Department"
-        message="Are you sure you want to delete this department?"
+        title="Hapus Departemen"
+        message="Apakah Anda yakin ingin menghapus departemen ini?"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowConfirm(false)}
         loading={isDeleting}

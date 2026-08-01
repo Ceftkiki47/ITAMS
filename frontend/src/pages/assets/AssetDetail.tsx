@@ -31,7 +31,7 @@ const AssetDetail: React.FC = () => {
         setAllocations(histRes.data);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to fetch asset details');
+      toast.error(error.response?.data?.message || 'Gagal memuat detail aset');
       navigate('/assets');
     } finally {
       setLoading(false);
@@ -40,21 +40,21 @@ const AssetDetail: React.FC = () => {
 
   const getStatusBadge = (assetStatus: string) => {
     switch (assetStatus) {
-      case 'Available': return <Badge bg="success">Available</Badge>;
-      case 'In Use': return <Badge bg="primary">In Use</Badge>;
-      case 'Maintenance': return <Badge bg="warning" text="dark">Maintenance</Badge>;
-      case 'Disposed': return <Badge bg="secondary">Disposed</Badge>;
-      case 'Lost': return <Badge bg="danger">Lost</Badge>;
+      case 'Available': return <Badge bg="success">Tersedia</Badge>;
+      case 'In Use': return <Badge bg="primary">Dipinjam</Badge>;
+      case 'Maintenance': return <Badge bg="warning" text="dark">Sedang Diperbaiki</Badge>;
+      case 'Disposed': return <Badge bg="secondary">Dihapus</Badge>;
+      case 'Lost': return <Badge bg="danger">Hilang</Badge>;
       default: return <Badge bg="light" text="dark">{assetStatus}</Badge>;
     }
   };
 
   const getConditionBadge = (condition: string) => {
     switch (condition) {
-      case 'Good': return <Badge bg="success">Good</Badge>;
-      case 'Fair': return <Badge bg="warning" text="dark">Fair</Badge>;
-      case 'Poor': return <Badge bg="secondary">Poor</Badge>;
-      case 'Broken': return <Badge bg="danger">Broken</Badge>;
+      case 'Good': return <Badge bg="success">Baik</Badge>;
+      case 'Fair': return <Badge bg="warning" text="dark">Cukup</Badge>;
+      case 'Poor': return <Badge bg="secondary">Buruk</Badge>;
+      case 'Broken': return <Badge bg="danger">Rusak</Badge>;
       default: return <Badge bg="light" text="dark">{condition}</Badge>;
     }
   };
@@ -81,10 +81,10 @@ const AssetDetail: React.FC = () => {
         </div>
         <div className="d-flex gap-2">
           <Button variant="outline-primary" onClick={handlePrintQR}>
-            <FontAwesomeIcon icon={faPrint} /> Print QR
+            <FontAwesomeIcon icon={faPrint} /> Cetak QR
           </Button>
           <Button variant="primary" className="btn-primary-custom text-white" onClick={() => navigate(`/assets/${asset.id}/edit`)}>
-            <FontAwesomeIcon icon={faPen} /> Edit
+            <FontAwesomeIcon icon={faPen} /> Ubah
           </Button>
         </div>
       </div>
@@ -94,24 +94,24 @@ const AssetDetail: React.FC = () => {
         <Col lg={8} className="d-print-none">
           <Card className="shadow-sm border-0 rounded-3 mb-4">
             <Card.Body className="p-4">
-              <h6 className="fw-bold text-primary mb-3 border-bottom pb-2">Asset Information</h6>
+              <h6 className="fw-bold text-primary mb-3 border-bottom pb-2">Informasi Aset</h6>
               <Row className="mb-4">
                 <Col md={6}>
-                  <div className="text-muted small">Category</div>
+                  <div className="text-muted small">Kategori</div>
                   <div className="fw-medium">{asset.category?.name || '-'}</div>
                 </Col>
                 <Col md={6}>
-                  <div className="text-muted small">Brand</div>
+                  <div className="text-muted small">Merek</div>
                   <div className="fw-medium">{asset.brand?.name || '-'}</div>
                 </Col>
               </Row>
               <Row className="mb-4">
                 <Col md={6}>
-                  <div className="text-muted small">Serial Number</div>
+                  <div className="text-muted small">Nomor Seri</div>
                   <div className="fw-medium">{asset.serial_number || '-'}</div>
                 </Col>
                 <Col md={6}>
-                  <div className="text-muted small">Location</div>
+                  <div className="text-muted small">Lokasi</div>
                   <div className="fw-medium">{asset.location?.name || '-'}</div>
                 </Col>
               </Row>
@@ -121,14 +121,14 @@ const AssetDetail: React.FC = () => {
                   <div className="mt-1">{getStatusBadge(asset.status)}</div>
                 </Col>
                 <Col md={6}>
-                  <div className="text-muted small">Condition</div>
+                  <div className="text-muted small">Kondisi</div>
                   <div className="mt-1">{getConditionBadge(asset.condition)}</div>
                 </Col>
               </Row>
               <Row>
                 <Col md={12}>
-                  <div className="text-muted small">Description</div>
-                  <div>{asset.description || 'No description provided.'}</div>
+                  <div className="text-muted small">Deskripsi</div>
+                  <div>{asset.description || 'Tidak ada deskripsi yang diberikan.'}</div>
                 </Col>
               </Row>
             </Card.Body>
@@ -136,22 +136,24 @@ const AssetDetail: React.FC = () => {
 
           <Card className="shadow-sm border-0 rounded-3">
             <Card.Body className="p-4">
-              <h6 className="fw-bold text-primary mb-3 border-bottom pb-2">Recent Allocations</h6>
+              <h6 className="fw-bold text-primary mb-3 border-bottom pb-2">Alokasi Terbaru</h6>
               {allocations.length === 0 ? (
-                <div className="text-center py-4 text-muted small">No allocation history found.</div>
+                <div className="text-center py-4 text-muted small">Tidak ada riwayat alokasi.</div>
               ) : (
                 <Table responsive size="sm" className="align-middle">
                   <thead className="bg-light text-muted">
                     <tr>
-                      <th>Project</th>
-                      <th>Allocated By</th>
-                      <th>Date</th>
+                      <th>NO</th>
+                      <th>Proyek</th>
+                      <th>Dialokasikan Oleh</th>
+                      <th>Tanggal</th>
                       <th>Status</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {allocations.map(alloc => (
+                    {allocations.map((alloc, index) => (
                       <tr key={alloc.id}>
+                        <td>{index + 1}</td>
                         <td>{alloc.project?.name}</td>
                         <td>{alloc.allocator?.name}</td>
                         <td>{new Date(alloc.allocation_date).toLocaleDateString()}</td>
@@ -169,7 +171,7 @@ const AssetDetail: React.FC = () => {
         <Col lg={4}>
           <Card className="shadow-sm border-0 rounded-3 mb-4 text-center print-card">
             <Card.Body className="p-4">
-              <div className="mb-3 text-muted small fw-bold text-uppercase">Asset QR Tag</div>
+              <div className="mb-3 text-muted small fw-bold text-uppercase">Tag QR Aset</div>
               <div className="bg-light p-3 rounded-3 d-inline-block mb-3 border">
                 <QRCodeSVG value={asset.qr_code} size={150} level="H" includeMargin />
               </div>
@@ -182,7 +184,7 @@ const AssetDetail: React.FC = () => {
             <Card className="shadow-sm border-0 rounded-3 d-print-none">
               <Card.Img variant="top" src={`http://localhost:3000${asset.photo_url}`} style={{ height: '250px', objectFit: 'cover' }} />
               <Card.Body>
-                <div className="text-muted small text-center">Asset Photo</div>
+                <div className="text-muted small text-center">Foto Aset</div>
               </Card.Body>
             </Card>
           )}

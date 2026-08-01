@@ -142,16 +142,50 @@ const seed = async (): Promise<void> => {
     const dept = await Department.create({ name: 'IT' });
     console.log('✅ Default department seeded');
 
-    // --- 5. Admin User ---
-    const hashedPassword = await bcrypt.hash('admin123', 10);
-    await User.create({
-      name: 'Administrator',
-      email: 'admin@itams.com',
-      password_hash: hashedPassword,
-      role_id: rId('Admin'),
-      department_id: dept.getDataValue('id'),
-    });
-    console.log('✅ Admin user seeded (admin@itams.com / admin123)');
+    // --- 5. Users for All Roles ---
+    const defaultPasswordHash = await bcrypt.hash('123456', 10);
+    const adminPasswordHash = await bcrypt.hash('admin123', 10);
+
+    const usersData = [
+      {
+        name: 'Administrator',
+        email: 'admin@itams.com',
+        password_hash: adminPasswordHash,
+        role_id: rId('Admin'),
+        department_id: dept.getDataValue('id'),
+      },
+      {
+        name: 'Manajer IT',
+        email: 'manajemen@itams.com',
+        password_hash: defaultPasswordHash,
+        role_id: rId('Manajemen'),
+        department_id: dept.getDataValue('id'),
+      },
+      {
+        name: 'Staff Inventaris',
+        email: 'staff@itams.com',
+        password_hash: defaultPasswordHash,
+        role_id: rId('Staff Inventaris'),
+        department_id: dept.getDataValue('id'),
+      },
+      {
+        name: 'Teknisi IT',
+        email: 'teknisi@itams.com',
+        password_hash: defaultPasswordHash,
+        role_id: rId('Teknisi'),
+        department_id: dept.getDataValue('id'),
+      },
+      {
+        name: 'Karyawan User',
+        email: 'karyawan@itams.com',
+        password_hash: defaultPasswordHash,
+        role_id: rId('Karyawan'),
+        department_id: dept.getDataValue('id'),
+      },
+    ];
+
+    await User.bulkCreate(usersData);
+    console.log('✅ Seeder users for all roles created!');
 
     console.log('\n🎉 Seeding complete!');
     process.exit(0);

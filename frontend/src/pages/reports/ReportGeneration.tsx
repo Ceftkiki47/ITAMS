@@ -13,9 +13,9 @@ const ReportGeneration: React.FC = () => {
     setLoadingExcel(true);
     try {
       await ReportService.downloadAssetReportExcel();
-      toast.success('Excel report downloaded successfully');
+      toast.success('Laporan Excel berhasil diunduh');
     } catch (error) {
-      toast.error('Failed to download Excel report');
+      toast.error('Gagal mengunduh laporan Excel');
     } finally {
       setLoadingExcel(false);
     }
@@ -25,9 +25,9 @@ const ReportGeneration: React.FC = () => {
     setLoadingPDF(true);
     try {
       await ReportService.downloadAssetReportPDF();
-      toast.success('PDF report downloaded successfully');
+      toast.success('Laporan PDF berhasil diunduh');
     } catch (error) {
-      toast.error('Failed to download PDF report');
+      toast.error('Gagal mengunduh laporan PDF');
     } finally {
       setLoadingPDF(false);
     }
@@ -36,8 +36,8 @@ const ReportGeneration: React.FC = () => {
   return (
     <div className="container-fluid p-0">
       <div className="mb-4">
-        <h4 className="fw-bold mb-1">System Reports</h4>
-        <p className="text-muted small mb-0">Generate and download official reports.</p>
+        <h4 className="fw-bold mb-1">Laporan Sistem</h4>
+        <p className="text-muted small mb-0">Buat dan unduh laporan resmi.</p>
       </div>
 
       <Row className="g-4">
@@ -47,9 +47,9 @@ const ReportGeneration: React.FC = () => {
               <div className="mb-4 text-success" style={{ fontSize: '3rem' }}>
                 <FontAwesomeIcon icon={faFileExcel} />
               </div>
-              <h5 className="fw-bold">Asset Inventory Report (Excel)</h5>
+              <h5 className="fw-bold">Laporan Inventaris Aset (Excel)</h5>
               <p className="text-muted small mb-4">
-                Download a comprehensive spreadsheet containing all registered IT assets, categories, and their current locations.
+                Unduh spreadsheet komprehensif yang berisi semua aset TI yang terdaftar, kategori, dan lokasinya saat ini.
               </p>
               <Button 
                 variant="outline-success" 
@@ -57,7 +57,7 @@ const ReportGeneration: React.FC = () => {
                 onClick={handleDownloadExcel}
                 disabled={loadingExcel}
               >
-                {loadingExcel ? 'Generating...' : 'Download Excel'}
+                {loadingExcel ? 'Membuat...' : 'Unduh Excel'}
               </Button>
             </Card.Body>
           </Card>
@@ -69,9 +69,9 @@ const ReportGeneration: React.FC = () => {
               <div className="mb-4 text-danger" style={{ fontSize: '3rem' }}>
                 <FontAwesomeIcon icon={faFilePdf} />
               </div>
-              <h5 className="fw-bold">Asset Inventory Report (PDF)</h5>
+              <h5 className="fw-bold">Laporan Inventaris Aset (PDF)</h5>
               <p className="text-muted small mb-4">
-                Generate a ready-to-print official PDF document containing the master list of all IT assets in the enterprise.
+                Buat dokumen PDF resmi siap cetak yang berisi daftar master semua aset TI di perusahaan.
               </p>
               <Button 
                 variant="outline-danger" 
@@ -79,7 +79,7 @@ const ReportGeneration: React.FC = () => {
                 onClick={handleDownloadPDF}
                 disabled={loadingPDF}
               >
-                {loadingPDF ? 'Generating...' : 'Download PDF'}
+                {loadingPDF ? 'Membuat...' : 'Unduh PDF'}
               </Button>
             </Card.Body>
           </Card>

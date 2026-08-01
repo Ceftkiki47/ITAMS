@@ -9,7 +9,7 @@ export const BorrowingService = {
     const res = await api.get(`/borrowings/${id}`);
     return res.data;
   },
-  request: async (data: { asset_id: number; start_date: string; end_date: string; notes?: string }) => {
+  request: async (data: { asset_ids: number[]; expected_return_date: string; purpose?: string }) => {
     const res = await api.post('/borrowings', data);
     return res.data;
   },

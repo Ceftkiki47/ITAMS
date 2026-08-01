@@ -37,7 +37,7 @@ const Brands: React.FC = () => {
         setMeta(res.meta || null);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to fetch brands');
+      toast.error(error.response?.data?.message || 'Gagal memuat daftar merek');
     } finally {
       setLoading(false);
     }
@@ -71,15 +71,15 @@ const Brands: React.FC = () => {
     try {
       if (isEdit && currentId) {
         await BrandService.update(currentId, formData);
-        toast.success('Brand updated successfully');
+        toast.success('Merek berhasil diubah');
       } else {
         await BrandService.create(formData);
-        toast.success('Brand created successfully');
+        toast.success('Merek berhasil ditambahkan');
       }
       setShowModal(false);
       fetchData(currentPage);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to save brand');
+      toast.error(error.response?.data?.message || 'Gagal menyimpan merek');
     } finally {
       setIsSaving(false);
     }
@@ -95,7 +95,7 @@ const Brands: React.FC = () => {
     setIsDeleting(true);
     try {
       await BrandService.delete(deleteId);
-      toast.success('Brand deleted successfully');
+      toast.success('Merek berhasil dihapus');
       setShowConfirm(false);
       if (data.length === 1 && currentPage > 1) {
         setCurrentPage(currentPage - 1);
@@ -103,7 +103,7 @@ const Brands: React.FC = () => {
         fetchData(currentPage);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to delete brand');
+      toast.error(error.response?.data?.message || 'Gagal menghapus merek');
     } finally {
       setIsDeleting(false);
     }
@@ -113,11 +113,11 @@ const Brands: React.FC = () => {
     <div className="container-fluid p-0">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Brands</h4>
-          <p className="text-muted small mb-0">Manage asset brands.</p>
+          <h4 className="fw-bold mb-1">Merek</h4>
+          <p className="text-muted small mb-0">Kelola merek aset.</p>
         </div>
         <Button variant="primary" className="btn-primary-custom text-white d-flex align-items-center gap-2" onClick={handleOpenAdd}>
-          <FontAwesomeIcon icon={faPlus} /> New Brand
+          <FontAwesomeIcon icon={faPlus} /> Tambah Merek
         </Button>
       </div>
 
@@ -125,14 +125,14 @@ const Brands: React.FC = () => {
         <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
           <div className="d-flex align-items-center gap-3">
             <h5 className="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Brands
+              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Merek
             </h5>
             <Badge bg="primary" className="bg-opacity-10 text-primary px-3 py-2 fw-semibold border-0" style={{ borderRadius: '15px' }}>
               Total: {meta?.total ?? data.length}
             </Badge>
           </div>
           <div className="d-flex gap-3">
-            <InputGroup style={{ width: '250px' }}>
+            <InputGroup style={{ width: '250px' }} className="search-input-group">
               <InputGroup.Text className="bg-white border-end-0 text-muted" style={{ borderRadius: '15px 0 0 15px' }}>
                 <FontAwesomeIcon icon={faSearch} />
               </InputGroup.Text>
@@ -154,8 +154,8 @@ const Brands: React.FC = () => {
             <thead className="bg-light text-muted" style={{ fontSize: '0.75rem' }}>
               <tr>
                 <th className="px-4 py-3 fw-bold">NO</th>
-                <th className="py-3 fw-bold">NAME</th>
-                <th className="py-3 fw-bold">DESCRIPTION</th>
+                <th className="py-3 fw-bold">NAMA</th>
+                <th className="py-3 fw-bold">DESKRIPSI</th>
                 <th className="text-end px-4 py-3 fw-bold">AKSI</th>
               </tr>
             </thead>
@@ -167,8 +167,8 @@ const Brands: React.FC = () => {
                   <td colSpan={4} className="p-0 border-0">
                     <EmptyState 
                       icon={faDatabase}
-                      title="No Brands Found" 
-                      description={searchTerm ? `No results match "${searchTerm}"` : "Get started by adding your first brand."}
+                      title="Merek Tidak Ditemukan" 
+                      description={searchTerm ? `Tidak ada hasil untuk "${searchTerm}"` : "Mulai dengan menambahkan merek pertama Anda."}
                     />
                   </td>
                 </tr>
@@ -206,34 +206,34 @@ const Brands: React.FC = () => {
       <Modal show={showModal} onHide={() => setShowModal(false)} centered backdrop="static">
         <Form onSubmit={handleSubmit}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold">{isEdit ? 'Edit Brand' : 'New Brand'}</Modal.Title>
+            <Modal.Title className="h5 fw-bold">{isEdit ? 'Ubah Merek' : 'Tambah Merek'}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Brand Name</Form.Label>
+              <Form.Label className="small fw-medium">Nama Merek</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="e.g. Dell, Apple"
+                placeholder="cth. Dell, Apple"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
             </Form.Group>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Description</Form.Label>
+              <Form.Label className="small fw-medium">Deskripsi</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={3}
-                placeholder="Optional description"
+                placeholder="Deskripsi opsional"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Cancel</Button>
+            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Batal</Button>
             <Button variant="primary" type="submit" className="btn-primary-custom text-white" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save'}
+              {isSaving ? 'Menyimpan...' : 'Simpan'}
             </Button>
           </Modal.Footer>
         </Form>
@@ -241,8 +241,8 @@ const Brands: React.FC = () => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Delete Brand"
-        message="Are you sure you want to delete this brand?"
+        title="Hapus Merek"
+        message="Apakah Anda yakin ingin menghapus merek ini?"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowConfirm(false)}
         loading={isDeleting}

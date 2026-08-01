@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBoxArchive, faGear, faArrowRightFromBracket, faChevronLeft, faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
+import { faBoxArchive, faGear, faArrowRightFromBracket, faChevronLeft, faChevronRight, faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/AuthContext';
 import { getRoleMenus } from '../../routes/roleMenuConfig';
 import LiveClock from '../common/LiveClock';
@@ -10,6 +10,7 @@ const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const menus = useMemo(() => getRoleMenus(user?.roleName), [user?.roleName]);
 
@@ -28,7 +29,7 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <div className="sidebar">
+    <div className={`sidebar ${isCollapsed ? 'sidebar-collapsed' : ''}`}>
       <div className="sidebar-brand">
         <div className="brand-icon">
           <FontAwesomeIcon icon={faBoxArchive} />
@@ -39,7 +40,9 @@ const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      <LiveClock />
+      <div className={`live-clock-wrapper ${isCollapsed ? 'd-none' : ''}`}>
+        <LiveClock />
+      </div>
 
       <div className="sidebar-menu">
         {menus.map((menu) => (
@@ -53,11 +56,11 @@ const Sidebar: React.FC = () => {
                 >
                   <div className="d-flex align-items-center gap-3">
                     <FontAwesomeIcon icon={menu.icon} className="menu-icon" />
-                    <span>{menu.name}</span>
+                    {!isCollapsed && <span>{menu.name}</span>}
                   </div>
-                  <FontAwesomeIcon icon={expandedMenu === menu.name ? faChevronUp : faChevronDown} size="sm" />
+                  {!isCollapsed && <FontAwesomeIcon icon={expandedMenu === menu.name ? faChevronUp : faChevronDown} size="sm" />}
                 </div>
-                {expandedMenu === menu.name && (
+                {!isCollapsed && expandedMenu === menu.name && (
                   <div className="sub-menu mt-1 ms-4 ps-2 border-start" style={{ borderColor: 'var(--border-color)' }}>
                     {menu.subMenu.map((sub: any) => (
                       <NavLink 
@@ -91,16 +94,20 @@ const Sidebar: React.FC = () => {
       <div className="sidebar-footer">
         <div className="menu-item">
           <FontAwesomeIcon icon={faGear} className="menu-icon" />
-          <span>Settings</span>
+          <span>Pengaturan</span>
         </div>
         <div className="menu-item text-danger" onClick={logout} style={{ cursor: 'pointer' }}>
           <FontAwesomeIcon icon={faArrowRightFromBracket} className="menu-icon" />
-          <span>Logout</span>
+          <span>Keluar</span>
         </div>
         
         <div className="d-flex justify-content-center mt-3 pt-3 border-top" style={{ borderColor: 'var(--border-color) !important' }}>
-          <div className="bg-light rounded-circle d-flex align-items-center justify-content-center text-muted cursor-pointer hover-bg-gray" style={{ width: '32px', height: '32px', cursor: 'pointer' }}>
-             <FontAwesomeIcon icon={faChevronLeft} size="sm" />
+          <div 
+            className="bg-light rounded-circle d-flex align-items-center justify-content-center text-muted hover-bg-gray" 
+            onClick={() => setIsCollapsed(!isCollapsed)} 
+            style={{ width: '32px', height: '32px', cursor: 'pointer' }}
+          >
+             <FontAwesomeIcon icon={isCollapsed ? faChevronRight : faChevronLeft} size="sm" />
           </div>
         </div>
       </div>

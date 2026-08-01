@@ -41,7 +41,7 @@ const Login: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      setErrorMsg(err.response?.data?.message || 'Gagal masuk. Silakan periksa kredensial Anda.');
     } finally {
       setLoading(false);
     }
@@ -58,14 +58,14 @@ const Login: React.FC = () => {
         </div>
         <h3 className="fw-bold text-dark mb-1">AssetTrack Pro</h3>
         <p className="text-muted small">
-          Enterprise Management<br />System
+          Sistem Manajemen<br />Enterprise
         </p>
       </div>
 
       {/* Login Card */}
       <div className="login-card">
-        <h4 className="login-title">Welcome back</h4>
-        <p className="login-subtitle">Please enter your details to sign in</p>
+        <h4 className="login-title">Selamat datang kembali</h4>
+        <p className="login-subtitle">Silakan masukkan detail Anda untuk masuk</p>
 
         {errorMsg && (
           <div className="alert alert-danger py-2 small" role="alert">
@@ -75,12 +75,12 @@ const Login: React.FC = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label className="form-label" htmlFor="email">Email or Username</label>
+            <label className="form-label" htmlFor="email">Email atau Username</label>
             <input
               type="text"
               id="email"
               className="form-control"
-              placeholder="e.g. john.doe@company.com"
+              placeholder="cth. budi@perusahaan.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -88,7 +88,7 @@ const Login: React.FC = () => {
           </div>
 
           <div className="mb-3">
-            <label className="form-label" htmlFor="password">Password</label>
+            <label className="form-label" htmlFor="password">Kata Sandi</label>
             <div className="input-group">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -120,11 +120,11 @@ const Login: React.FC = () => {
                 onChange={(e) => setRememberMe(e.target.checked)}
               />
               <label className="form-check-label small fw-medium" htmlFor="rememberMe">
-                Remember me
+                Ingat saya
               </label>
             </div>
             <a href="#" className="small fw-semibold text-decoration-none" style={{ color: '#266DF0' }}>
-              Forgot password?
+              Lupa kata sandi?
             </a>
           </div>
 
@@ -133,7 +133,7 @@ const Login: React.FC = () => {
             className="btn btn-primary-custom w-100 d-flex justify-content-center align-items-center gap-2 text-white"
             disabled={loading}
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? 'Masuk...' : 'Masuk'}
             {!loading && <FontAwesomeIcon icon={faArrowRightToBracket} style={{ fontSize: '0.9em' }} />}
           </button>
         </form>
@@ -141,11 +141,11 @@ const Login: React.FC = () => {
 
       {/* Footer Links */}
       <div className="login-footer-links">
-        <a href="#">Privacy Policy</a>
+        <a href="#">Kebijakan Privasi</a>
         <span>•</span>
-        <a href="#">Terms of Service</a>
+        <a href="#">Syarat Layanan</a>
         <span>•</span>
-        <a href="#">Support</a>
+        <a href="#">Dukungan</a>
       </div>
     </div>
   );

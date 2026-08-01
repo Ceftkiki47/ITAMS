@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Badge, Form } from 'react-bootstrap';
+import { Table, Button, Badge, Form, Modal } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faEye, faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
@@ -34,6 +34,10 @@ const AssetList: React.FC = () => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Image Modal State
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
   useEffect(() => {
     fetchMasterData();
   }, []);
@@ -63,7 +67,7 @@ const AssetList: React.FC = () => {
         setMeta(res.meta || null);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to fetch assets');
+      toast.error(error.response?.data?.message || 'Gagal memuat daftar aset');
     } finally {
       setLoading(false);
     }
@@ -79,7 +83,7 @@ const AssetList: React.FC = () => {
     setIsDeleting(true);
     try {
       await AssetService.delete(deleteId);
-      toast.success('Asset deleted successfully');
+      toast.success('Aset berhasil dihapus');
       setShowConfirm(false);
       if (data.length === 1 && currentPage > 1) {
         setCurrentPage(currentPage - 1);
@@ -87,7 +91,7 @@ const AssetList: React.FC = () => {
         fetchData();
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to delete asset');
+      toast.error(error.response?.data?.message || 'Gagal menghapus aset');
     } finally {
       setIsDeleting(false);
     }
@@ -95,11 +99,11 @@ const AssetList: React.FC = () => {
 
   const getStatusBadge = (assetStatus: string) => {
     switch (assetStatus) {
-      case 'Available': return <Badge bg="success">Available</Badge>;
-      case 'In Use': return <Badge bg="primary">In Use</Badge>;
-      case 'Maintenance': return <Badge bg="warning" text="dark">Maintenance</Badge>;
-      case 'Disposed': return <Badge bg="secondary">Disposed</Badge>;
-      case 'Lost': return <Badge bg="danger">Lost</Badge>;
+      case 'Available': return <Badge bg="success">Tersedia</Badge>;
+      case 'In Use': return <Badge bg="primary">Dipinjam</Badge>;
+      case 'Maintenance': return <Badge bg="warning" text="dark">Sedang Diperbaiki</Badge>;
+      case 'Disposed': return <Badge bg="secondary">Dihapus</Badge>;
+      case 'Lost': return <Badge bg="danger">Hilang</Badge>;
       default: return <Badge bg="light" text="dark">{assetStatus}</Badge>;
     }
   };
@@ -108,15 +112,15 @@ const AssetList: React.FC = () => {
     <div className="container-fluid p-0">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Assets</h4>
-          <p className="text-muted small mb-0">Manage and track your IT assets.</p>
+          <h4 className="fw-bold mb-1">Aset</h4>
+          <p className="text-muted small mb-0">Kelola dan lacak aset IT Anda.</p>
         </div>
         <Button 
           variant="primary" 
           className="btn-primary-custom text-white d-flex align-items-center gap-2" 
           onClick={() => navigate('/assets/new')}
         >
-          <FontAwesomeIcon icon={faPlus} /> New Asset
+          <FontAwesomeIcon icon={faPlus} /> Tambah Aset
         </Button>
       </div>
 
@@ -127,25 +131,25 @@ const AssetList: React.FC = () => {
             <div className="col-md-4">
               <Form.Control
                 type="text"
-                placeholder="Search by name, QR or Serial Number..."
+                placeholder="Cari berdasarkan nama, QR, atau Nomor Seri..."
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               />
             </div>
             <div className="col-md-3">
               <Form.Select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setCurrentPage(1); }}>
-                <option value="">All Categories</option>
+                <option value="">Semua Kategori</option>
                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </Form.Select>
             </div>
             <div className="col-md-3">
               <Form.Select value={status} onChange={(e) => { setStatus(e.target.value); setCurrentPage(1); }}>
-                <option value="">All Statuses</option>
-                <option value="Available">Available</option>
-                <option value="In Use">In Use</option>
-                <option value="Maintenance">Maintenance</option>
-                <option value="Disposed">Disposed</option>
-                <option value="Lost">Lost</option>
+                <option value="">Semua Status</option>
+                <option value="Available">Tersedia</option>
+                <option value="In Use">Dipinjam</option>
+                <option value="Maintenance">Sedang Diperbaiki</option>
+                <option value="Disposed">Dihapus</option>
+                <option value="Lost">Hilang</option>
               </Form.Select>
             </div>
           </div>
@@ -157,11 +161,14 @@ const AssetList: React.FC = () => {
           <Table hover responsive className="align-middle mb-0">
             <thead className="bg-light text-muted small">
               <tr>
-                <th className="px-4 py-3">ASSET / QR</th>
-                <th className="py-3">CATEGORY</th>
-                <th className="py-3">LOCATION</th>
+                <th className="px-4 py-3">NO</th>
+                <th className="py-3">ASET / QR</th>
+                <th className="py-3">KATEGORI</th>
+                <th className="py-3">LOKASI</th>
                 <th className="py-3">STATUS</th>
-                <th className="text-end px-4 py-3">ACTIONS</th>
+                <th className="py-3">DITAMBAHKAN</th>
+                <th className="py-3 text-center">FOTO</th>
+                <th className="text-end px-4 py-3">AKSI</th>
               </tr>
             </thead>
             <tbody>
@@ -169,47 +176,60 @@ const AssetList: React.FC = () => {
                 <SkeletonLoader type="table-row" count={5} />
               ) : data.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-0 border-0">
+                  <td colSpan={8} className="p-0 border-0">
                     <EmptyState 
                       icon={faLaptop}
-                      title="No Assets Found" 
-                      description="Get started by registering your first IT asset in the system." 
-                      actionText="New Asset"
+                      title="Aset Tidak Ditemukan" 
+                      description="Mulai dengan mendaftarkan aset IT pertama Anda di sistem." 
+                      actionText="Tambah Aset"
                       onAction={() => navigate('/assets/new')}
                     />
                   </td>
                 </tr>
               ) : (
-                data.map((item) => (
+                data.map((item, index) => (
                   <tr key={item.id}>
-                    <td className="px-4 py-3">
-                      <div className="d-flex align-items-center gap-3">
-                        {item.photo_url ? (
-                          <img src={`http://localhost:3000${item.photo_url}`} alt={item.name} className="rounded" style={{ width: '40px', height: '40px', objectFit: 'cover' }} />
-                        ) : (
-                          <div className="bg-light rounded d-flex align-items-center justify-content-center text-muted" style={{ width: '40px', height: '40px', fontSize: '12px' }}>
-                            No Img
-                          </div>
-                        )}
-                        <div>
-                          <div className="fw-medium text-dark">{item.name}</div>
-                          <div className="text-muted small">{item.qr_code}</div>
-                        </div>
+                    <td className="px-4 py-3 text-muted">{(currentPage - 1) * 10 + index + 1}</td>
+                    <td className="py-3">
+                      <div>
+                        <div className="fw-bold text-dark">{item.name}</div>
+                        <div className="text-muted small mb-1">{item.qr_code || item.serial_number || '-'}</div>
                       </div>
                     </td>
                     <td className="py-3 text-muted">{item.category?.name || '-'}</td>
                     <td className="py-3 text-muted">{item.location?.name || '-'}</td>
                     <td className="py-3">{getStatusBadge(item.status)}</td>
+                    <td className="py-3 text-muted small">
+                      {new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </td>
+                    <td className="py-3 text-center">
+                      {item.photo_url ? (
+                        <img 
+                          src={`http://localhost:3000${item.photo_url}`} 
+                          alt={item.name} 
+                          className="rounded shadow-sm cursor-pointer" 
+                          style={{ width: '60px', height: '60px', objectFit: 'cover', cursor: 'pointer', border: '2px solid #fff' }} 
+                          onClick={() => {
+                            setSelectedImage(`http://localhost:3000${item.photo_url}`);
+                            setShowImageModal(true);
+                          }}
+                        />
+                      ) : (
+                        <div className="bg-light rounded d-inline-flex align-items-center justify-content-center text-muted" style={{ width: '60px', height: '60px', fontSize: '12px' }}>
+                          Tanpa Gbr
+                        </div>
+                      )}
+                    </td>
                     <td className="text-end px-4 py-3">
-                      <Button variant="link" className="text-info p-0 me-3" onClick={() => navigate(`/assets/${item.id}`)}>
+                      <button className="btn-action-view me-2" onClick={() => navigate(`/assets/${item.id}`)} title="Detail">
                         <FontAwesomeIcon icon={faEye} />
-                      </Button>
-                      <Button variant="link" className="text-primary p-0 me-3" onClick={() => navigate(`/assets/${item.id}/edit`)}>
+                      </button>
+                      <button className="btn-action-edit me-2" onClick={() => navigate(`/assets/${item.id}/edit`)} title="Edit">
                         <FontAwesomeIcon icon={faPen} />
-                      </Button>
-                      <Button variant="link" className="text-danger p-0" onClick={() => { setDeleteId(item.id); setShowConfirm(true); }}>
+                      </button>
+                      <button className="btn-action-delete" onClick={() => { setDeleteId(item.id); setShowConfirm(true); }} title="Hapus">
                         <FontAwesomeIcon icon={faTrash} />
-                      </Button>
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -226,12 +246,22 @@ const AssetList: React.FC = () => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Delete Asset"
-        message="Are you sure you want to delete this asset? This will also remove its allocation history. This action cannot be undone."
+        title="Hapus Aset"
+        message="Apakah Anda yakin ingin menghapus aset ini? Ini juga akan menghapus riwayat alokasinya. Tindakan ini tidak dapat dibatalkan."
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowConfirm(false)}
         loading={isDeleting}
       />
+
+      {/* Image Modal */}
+      <Modal show={showImageModal} onHide={() => setShowImageModal(false)} centered size="lg">
+        <Modal.Header closeButton className="border-0 pb-0"></Modal.Header>
+        <Modal.Body className="text-center pt-0 pb-4">
+          {selectedImage && (
+            <img src={selectedImage} alt="Pratinjau Aset" className="img-fluid rounded shadow" style={{ maxHeight: '70vh' }} />
+          )}
+        </Modal.Body>
+      </Modal>
     </div>
   );
 };

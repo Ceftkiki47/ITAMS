@@ -25,10 +25,19 @@ export const getBorrowings = async (req: AuthRequest, res: Response): Promise<vo
       include: [
         { model: User, as: 'requester', attributes: ['id', 'name'] },
         { model: User, as: 'approver', attributes: ['id', 'name'] },
+        {
+          model: BorrowingDetail,
+          as: 'details',
+          include: [
+            { model: Asset, as: 'asset', attributes: ['id', 'asset_code', 'name', 'status'] },
+            { model: Return, as: 'return' },
+          ],
+        },
       ],
       limit,
       offset,
       order: [['created_at', 'DESC']],
+      distinct: true,
     });
 
     sendSuccess(res, rows, 'Data peminjaman berhasil diambil', 200, getPaginationMeta(count, page, limit));
@@ -232,16 +241,21 @@ export const submitReturn = async (req: AuthRequest, res: Response): Promise<voi
 
     const { detail_ids, condition_on_return, notes } = req.body;
     
+    // Default to all details if detail_ids not provided
+    const targetDetailIds = (detail_ids && Array.isArray(detail_ids) && detail_ids.length > 0)
+      ? detail_ids
+      : (borrowing as any).details.map((d: any) => d.id);
+    
     // Check if these details belong to this borrowing and not returned yet
-    const validDetails = (borrowing as any).details.filter((d: any) => detail_ids.includes(d.id));
-    if (validDetails.length !== detail_ids.length) {
+    const validDetails = (borrowing as any).details.filter((d: any) => targetDetailIds.includes(d.id));
+    if (validDetails.length !== targetDetailIds.length) {
       await transaction.rollback();
       sendBadRequest(res, 'Beberapa detail ID tidak valid');
       return;
     }
 
     // Check if returns already exist for these details
-    const existingReturns = await Return.findAll({ where: { borrowing_detail_id: detail_ids }, transaction });
+    const existingReturns = await Return.findAll({ where: { borrowing_detail_id: targetDetailIds }, transaction });
     if (existingReturns.length > 0) {
       await transaction.rollback();
       sendBadRequest(res, 'Beberapa aset sudah diajukan pengembaliannya');
@@ -249,10 +263,10 @@ export const submitReturn = async (req: AuthRequest, res: Response): Promise<voi
     }
 
     // Create Returns
-    const returnsToCreate = detail_ids.map((detailId: number) => ({
+    const returnsToCreate = targetDetailIds.map((detailId: number) => ({
       borrowing_detail_id: detailId,
       return_date: new Date(),
-      condition_on_return: condition_on_return || 'Menunggu verifikasi',
+      condition_on_return: condition_on_return || 'Baik',
       notes,
     }));
     await Return.bulkCreate(returnsToCreate, { transaction });

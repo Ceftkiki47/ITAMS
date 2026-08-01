@@ -18,7 +18,7 @@ const Topbar: React.FC = () => {
           <input 
             type="text" 
             className="form-control bg-light border-start-0" 
-            placeholder="Search assets, users, or reports..." 
+            placeholder="Cari aset, pengguna, atau laporan..." 
             style={{ boxShadow: 'none' }}
           />
         </div>

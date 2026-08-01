@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Row, Col, Card, Spinner, Table, Badge, Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLaptop, faRightLeft, faTools, faFileLines, faPlus, faQrcode, faTags, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
+import { faLaptop, faRightLeft, faTools, faFileLines, faPlus, faQrcode, faTags, faEllipsisVertical, faEye } from '@fortawesome/free-solid-svg-icons';
 import { DashboardService } from '../../services/dashboardService';
 import { AssetService } from '../../services/assetService';
 import { BorrowingService } from '../../services/transactionService';
@@ -49,10 +49,10 @@ const Dashboard: React.FC = () => {
 
   // Bar Chart Data
   const barData = {
-    labels: ['Available', 'In Use', 'Maintenance', 'Broken', 'Lost'],
+    labels: ['Tersedia', 'Dipinjam', 'Pemeliharaan', 'Rusak', 'Hilang'],
     datasets: [
       {
-        label: 'Asset Status Distribution',
+        label: 'Distribusi Status Aset',
         data: [assets.available, assets.borrowed + assets.in_use_project, assets.maintenance, assets.broken, assets.lost],
         backgroundColor: '#266DF0',
         borderRadius: 4,
@@ -63,10 +63,10 @@ const Dashboard: React.FC = () => {
 
   const getStatusBadge = (s: string) => {
     switch (s) {
-      case 'Available': return <Badge bg="success" className="bg-opacity-10 text-success border border-success">Available</Badge>;
-      case 'Borrowed': return <Badge bg="primary" className="bg-opacity-10 text-primary border border-primary">Borrowed</Badge>;
-      case 'Maintenance': return <Badge bg="warning" className="bg-opacity-10 text-warning border border-warning">Maintenance</Badge>;
-      case 'Broken': return <Badge bg="danger" className="bg-opacity-10 text-danger border border-danger">Broken</Badge>;
+      case 'Available': return <Badge bg="success" className="bg-opacity-10 text-success border border-success">Tersedia</Badge>;
+      case 'Borrowed': return <Badge bg="primary" className="bg-opacity-10 text-primary border border-primary">Dipinjam</Badge>;
+      case 'Maintenance': return <Badge bg="warning" className="bg-opacity-10 text-warning border border-warning">Pemeliharaan</Badge>;
+      case 'Broken': return <Badge bg="danger" className="bg-opacity-10 text-danger border border-danger">Rusak</Badge>;
       default: return <Badge bg="secondary">{s}</Badge>;
     }
   };
@@ -84,7 +84,7 @@ const Dashboard: React.FC = () => {
                 </div>
                 <Badge bg="primary" className="bg-opacity-10 text-primary">+12% ~</Badge>
               </div>
-              <div className="text-muted small fw-medium mb-1">Total Assets</div>
+              <div className="text-muted small fw-medium mb-1">Total Aset</div>
               <h3 className="fw-bold mb-0">{assets.total}</h3>
             </Card.Body>
           </Card>
@@ -100,7 +100,7 @@ const Dashboard: React.FC = () => {
                 </div>
                 <Badge bg="danger" className="bg-opacity-10 text-danger">-3% ↘</Badge>
               </div>
-              <div className="text-muted small fw-medium mb-1">Active Loans</div>
+              <div className="text-muted small fw-medium mb-1">Peminjaman Aktif</div>
               <h3 className="fw-bold mb-0">{pendingBorrowings + (assets.borrowed || 0)}</h3>
             </Card.Body>
           </Card>
@@ -114,9 +114,9 @@ const Dashboard: React.FC = () => {
                 <div className="bg-warning bg-opacity-10 text-warning p-2 rounded" style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <FontAwesomeIcon icon={faTools} />
                 </div>
-                <span className="text-warning small fw-bold">High Priority</span>
+                <span className="text-warning small fw-bold">Prioritas Tinggi</span>
               </div>
-              <div className="text-muted small fw-medium mb-1">Maintenance</div>
+              <div className="text-muted small fw-medium mb-1">Pemeliharaan</div>
               <h3 className="fw-bold mb-0">{activeMaintenance}</h3>
             </Card.Body>
           </Card>
@@ -130,9 +130,9 @@ const Dashboard: React.FC = () => {
                 <div className="bg-secondary bg-opacity-10 text-secondary p-2 rounded" style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <FontAwesomeIcon icon={faFileLines} />
                 </div>
-                <Badge bg="light" text="dark" className="border">Daily Sync</Badge>
+                <Badge bg="light" text="dark" className="border">Sinkronisasi Harian</Badge>
               </div>
-              <div className="text-muted small fw-medium mb-1">Reports</div>
+              <div className="text-muted small fw-medium mb-1">Laporan</div>
               <h3 className="fw-bold mb-0">{activeProjects + 128}</h3>
             </Card.Body>
           </Card>
@@ -142,15 +142,15 @@ const Dashboard: React.FC = () => {
       <Row className="g-4 mb-4">
         {/* Asset Growth (Bar Chart) */}
         <Col lg={8}>
-          <Card className="shadow-sm border-0 rounded-3 h-100">
+          <Card className="shadow-sm border-0 rounded-3 mb-4">
             <Card.Body className="p-4">
               <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                  <h6 className="fw-bold mb-1">Asset Distribution</h6>
-                  <p className="text-muted small mb-0">Current status overview of all registered units</p>
+                  <h6 className="fw-bold mb-1">Distribusi Aset</h6>
+                  <p className="text-muted small mb-0">Ikhtisar status saat ini dari semua unit yang terdaftar</p>
                 </div>
                 <div className="btn-group">
-                  <Button variant="outline-secondary" size="sm" active>Current</Button>
+                  <Button variant="outline-secondary" size="sm" active>Saat ini</Button>
                 </div>
               </div>
               <div style={{ height: '350px' }}>
@@ -168,36 +168,74 @@ const Dashboard: React.FC = () => {
               </div>
             </Card.Body>
           </Card>
+
+          {/* Critical / Recent Assets Table */}
+          <Card className="shadow-sm border-0 rounded-3">
+            <Card.Body className="p-0">
+              <div className="d-flex justify-content-between align-items-center p-4 pb-0">
+                <h6 className="fw-bold mb-0">Aset Terbaru</h6>
+                <a href="#" className="text-decoration-none small fw-medium" onClick={(e) => { e.preventDefault(); navigate('/assets'); }}>Lihat Semua Aset</a>
+              </div>
+              <Table responsive hover className="align-middle mb-0 mt-3 border-top">
+                <thead className="bg-light text-muted" style={{ fontSize: '0.75rem' }}>
+                  <tr>
+                    <th className="px-4 py-3 fw-bold">NO</th>
+                    <th className="py-3 fw-bold">ID ASET</th>
+                    <th className="py-3 fw-bold">NAMA</th>
+                    <th className="py-3 fw-bold">STATUS</th>
+                    <th className="py-3 fw-bold">LOKASI</th>
+                    <th className="text-end px-4 py-3 fw-bold">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentAssets.map((asset, index) => (
+                    <tr key={asset.id}>
+                      <td className="px-4 py-3 text-muted">{index + 1}</td>
+                      <td className="py-3 text-primary fw-bold" style={{ fontSize: '0.85rem' }}>{asset.asset_code}</td>
+                      <td className="py-3 fw-medium small">{asset.name}</td>
+                      <td className="py-3">{getStatusBadge(asset.status)}</td>
+                      <td className="py-3 text-muted small">{asset.location?.name || '-'}</td>
+                      <td className="text-end px-4 py-3">
+                        <button className="btn-action-view" onClick={() => navigate(`/assets/${asset.id}`)} title="Detail">
+                          <FontAwesomeIcon icon={faEye} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </Card.Body>
+          </Card>
         </Col>
 
         <Col lg={4}>
           {/* Quick Actions */}
           <Card className="shadow-sm border-0 rounded-3 mb-4">
             <Card.Body className="p-4">
-              <h6 className="fw-bold mb-3">Quick Actions</h6>
+              <h6 className="fw-bold mb-3">Aksi Cepat</h6>
               <Row className="g-3">
                 <Col xs={6}>
                   <div className="border rounded text-center p-3 cursor-pointer action-box" onClick={() => navigate('/assets/new')}>
                     <FontAwesomeIcon icon={faPlus} className="text-primary mb-2 fs-4" />
-                    <div className="small fw-medium">Add Asset</div>
+                    <div className="small fw-medium">Tambah Aset</div>
                   </div>
                 </Col>
                 <Col xs={6}>
                   <div className="border rounded text-center p-3 cursor-pointer action-box" onClick={() => navigate('/borrowings')}>
                     <FontAwesomeIcon icon={faRightLeft} className="text-primary mb-2 fs-4" />
-                    <div className="small fw-medium">New Loan</div>
+                    <div className="small fw-medium">Peminjaman Baru</div>
                   </div>
                 </Col>
                 <Col xs={6}>
                   <div className="border rounded text-center p-3 cursor-pointer action-box">
                     <FontAwesomeIcon icon={faQrcode} className="text-primary mb-2 fs-4" />
-                    <div className="small fw-medium">Scan QR</div>
+                    <div className="small fw-medium">Pindai QR</div>
                   </div>
                 </Col>
                 <Col xs={6}>
                   <div className="border rounded text-center p-3 cursor-pointer action-box" onClick={() => navigate('/reports')}>
                     <FontAwesomeIcon icon={faTags} className="text-primary mb-2 fs-4" />
-                    <div className="small fw-medium">Labels</div>
+                    <div className="small fw-medium">Label</div>
                   </div>
                 </Col>
               </Row>
@@ -205,21 +243,21 @@ const Dashboard: React.FC = () => {
           </Card>
 
           {/* Recent Activity */}
-          <Card className="shadow-sm border-0 rounded-3 h-100">
+          <Card className="shadow-sm border-0 rounded-3">
             <Card.Body className="p-4">
-              <h6 className="fw-bold mb-3">Recent Activity</h6>
+              <h6 className="fw-bold mb-3">Aktivitas Terbaru</h6>
               <div className="activity-list">
                 {recentActivity.length === 0 ? (
-                  <p className="text-muted small">No recent activity.</p>
+                  <p className="text-muted small">Tidak ada aktivitas terbaru.</p>
                 ) : (
                   recentActivity.map((act, index) => (
                     <div key={index} className="mb-3 position-relative ps-3" style={{ borderLeft: '2px solid var(--border-color)' }}>
-                      <div className="fw-medium small">{act.status === 'Approved' ? 'Asset Assigned' : 'Loan Update'}</div>
+                      <div className="fw-medium small">{act.status === 'Approved' ? 'Aset Diberikan' : 'Pembaruan Peminjaman'}</div>
                       <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                        {act.asset?.name} {act.status.toLowerCase()} for {act.user?.name}.
+                        {act.asset?.name} {act.status.toLowerCase()} untuk {act.user?.name}.
                       </div>
                       <div className="text-muted mt-1" style={{ fontSize: '0.65rem', textTransform: 'uppercase' }}>
-                        {new Date(act.updated_at || act.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} TODAY
+                        {new Date(act.updated_at || act.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} HARI INI
                       </div>
                     </div>
                   ))
@@ -229,44 +267,6 @@ const Dashboard: React.FC = () => {
           </Card>
         </Col>
       </Row>
-
-      {/* Critical / Recent Assets Table */}
-      <Card className="shadow-sm border-0 rounded-3">
-        <Card.Body className="p-0">
-          <div className="d-flex justify-content-between align-items-center p-4 pb-0">
-            <h6 className="fw-bold mb-0">Recent Assets</h6>
-            <a href="#" className="text-decoration-none small fw-medium" onClick={(e) => { e.preventDefault(); navigate('/assets'); }}>View All Assets</a>
-          </div>
-          <Table responsive hover className="align-middle mb-0 mt-3 border-top">
-            <thead className="bg-light text-muted" style={{ fontSize: '0.75rem' }}>
-              <tr>
-                <th className="px-4 py-3 fw-bold">ASSET ID</th>
-                <th className="py-3 fw-bold">NAME</th>
-                <th className="py-3 fw-bold">STATUS</th>
-                <th className="py-3 fw-bold">LOCATION</th>
-                <th className="py-3 fw-bold">LAST SYNC</th>
-                <th className="text-end px-4 py-3 fw-bold">ACTION</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentAssets.map(asset => (
-                <tr key={asset.id}>
-                  <td className="px-4 py-3 text-primary fw-bold" style={{ fontSize: '0.85rem' }}>{asset.asset_code}</td>
-                  <td className="py-3 fw-medium small">{asset.name}</td>
-                  <td className="py-3">{getStatusBadge(asset.status)}</td>
-                  <td className="py-3 text-muted small">{asset.location?.name || '-'}</td>
-                  <td className="py-3 text-muted small">{new Date(asset.updated_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} Today</td>
-                  <td className="text-end px-4 py-3">
-                    <Button variant="link" className="text-muted p-0" onClick={() => navigate(`/assets/${asset.id}`)}>
-                      <FontAwesomeIcon icon={faEllipsisVertical} />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </Card.Body>
-      </Card>
     </div>
   );
 };

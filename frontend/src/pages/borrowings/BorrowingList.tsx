@@ -9,7 +9,7 @@ import { AssetService } from '../../services/assetService';
 import CustomPagination from '../../components/common/CustomPagination';
 import SkeletonLoader from '../../components/common/SkeletonLoader';
 import EmptyState from '../../components/common/EmptyState';
-import { faRightLeft } from '@fortawesome/free-solid-svg-icons';
+import ConfirmModal from '../../components/common/ConfirmModal';
 
 const BorrowingList: React.FC = () => {
   const { user } = useAuth();
@@ -26,8 +26,10 @@ const BorrowingList: React.FC = () => {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showReturnVerifyModal, setShowReturnVerifyModal] = useState(false);
   const [showSubmitReturnModal, setShowSubmitReturnModal] = useState(false);
-  
+  const [showApproveModal, setShowApproveModal] = useState(false);
+
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [approveId, setApproveId] = useState<number | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Form States
@@ -60,7 +62,7 @@ const BorrowingList: React.FC = () => {
         setMeta(res.meta);
       }
     } catch (error: any) {
-      toast.error('Failed to load borrowings');
+      toast.error('Gagal memuat daftar peminjaman');
     } finally {
       setLoading(false);
     }
@@ -71,7 +73,7 @@ const BorrowingList: React.FC = () => {
       const res = await AssetService.getAll({ status: 'Available', limit: 100 });
       if (res.success) setAvailableAssets(res.data);
     } catch (error) {
-      toast.error('Failed to load available assets');
+      toast.error('Gagal memuat aset yang tersedia');
     }
   };
 
@@ -85,32 +87,39 @@ const BorrowingList: React.FC = () => {
 
   const submitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requestForm.asset_id) {
+      toast.error('Minimal 1 aset harus dipilih');
+      return;
+    }
     setIsProcessing(true);
     try {
       await BorrowingService.request({
-        asset_id: Number(requestForm.asset_id),
-        start_date: requestForm.start_date,
-        end_date: requestForm.end_date,
-        notes: requestForm.notes
+        asset_ids: [Number(requestForm.asset_id)],
+        expected_return_date: requestForm.end_date,
+        purpose: requestForm.notes
       });
-      toast.success('Borrowing request submitted successfully');
+      toast.success('Permintaan peminjaman berhasil diajukan');
       setShowRequestModal(false);
       fetchData();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to submit request');
+      toast.error(error.response?.data?.message || 'Gagal mengajukan permintaan');
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const approveBorrowing = async (id: number) => {
-    if (!window.confirm('Are you sure you want to approve this request?')) return;
+  const confirmApprove = async () => {
+    if (!approveId) return;
+    setIsProcessing(true);
     try {
-      await BorrowingService.approve(id);
-      toast.success('Request approved successfully');
+      await BorrowingService.approve(approveId);
+      toast.success('Permintaan peminjaman berhasil disetujui');
+      setShowApproveModal(false);
       fetchData();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to approve');
+      toast.error(error.response?.data?.message || 'Gagal menyetujui');
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -120,11 +129,11 @@ const BorrowingList: React.FC = () => {
     setIsProcessing(true);
     try {
       await BorrowingService.reject(selectedId, rejectReason);
-      toast.success('Request rejected');
+      toast.success('Permintaan ditolak');
       setShowRejectModal(false);
       fetchData();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to reject');
+      toast.error(error.response?.data?.message || 'Gagal menolak');
     } finally {
       setIsProcessing(false);
     }
@@ -136,11 +145,11 @@ const BorrowingList: React.FC = () => {
     setIsProcessing(true);
     try {
       await BorrowingService.submitReturn(selectedId, returnNotes);
-      toast.success('Return request submitted');
+      toast.success('Permintaan pengembalian diajukan');
       setShowSubmitReturnModal(false);
       fetchData();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to submit return');
+      toast.error(error.response?.data?.message || 'Gagal mengajukan pengembalian');
     } finally {
       setIsProcessing(false);
     }
@@ -152,11 +161,11 @@ const BorrowingList: React.FC = () => {
     setIsProcessing(true);
     try {
       await BorrowingService.verifyReturn(selectedId, verifyForm.condition, verifyForm.notes);
-      toast.success('Return verified and asset returned to inventory');
+      toast.success('Pengembalian diverifikasi dan aset dikembalikan ke inventaris');
       setShowReturnVerifyModal(false);
       fetchData();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to verify return');
+      toast.error(error.response?.data?.message || 'Gagal memverifikasi pengembalian');
     } finally {
       setIsProcessing(false);
     }
@@ -164,14 +173,24 @@ const BorrowingList: React.FC = () => {
 
   const getStatusBadge = (s: string) => {
     switch (s) {
-      case 'Pending Approval': return <Badge bg="warning" text="dark">Pending Approval</Badge>;
-      case 'Approved': return <Badge bg="primary">Approved</Badge>;
-      case 'Active': return <Badge bg="info">Active / In Use</Badge>;
-      case 'Pending Return': return <Badge bg="warning" text="dark">Pending Return</Badge>;
-      case 'Returned': return <Badge bg="success">Returned</Badge>;
-      case 'Rejected': return <Badge bg="danger">Rejected</Badge>;
-      case 'Overdue': return <Badge bg="danger">Overdue</Badge>;
-      default: return <Badge bg="secondary">{s}</Badge>;
+      case 'Requested':
+      case 'Pending Approval':
+        return <Badge bg="warning" text="dark">Menunggu Persetujuan</Badge>;
+      case 'Approved':
+      case 'Borrowed':
+      case 'Active':
+        return <Badge bg="primary">Sedang Dipinjam</Badge>;
+      case 'Returned':
+      case 'Pending Return':
+        return <Badge bg="warning" text="dark">Menunggu Verifikasi</Badge>;
+      case 'Done':
+        return <Badge bg="success">Selesai / Dikembalikan</Badge>;
+      case 'Rejected':
+        return <Badge bg="danger">Ditolak</Badge>;
+      case 'Overdue':
+        return <Badge bg="danger">Terlambat</Badge>;
+      default:
+        return <Badge bg="secondary">{s}</Badge>;
     }
   };
 
@@ -183,11 +202,11 @@ const BorrowingList: React.FC = () => {
     <div className="container-fluid p-0">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Borrowings</h4>
-          <p className="text-muted small mb-0">Manage asset borrowing requests and returns.</p>
+          <h4 className="fw-bold mb-1">Peminjaman</h4>
+          <p className="text-muted small mb-0">Kelola permintaan peminjaman dan pengembalian aset.</p>
         </div>
         <Button variant="primary" className="btn-primary-custom text-white d-flex align-items-center gap-2" onClick={handleOpenRequest}>
-          <FontAwesomeIcon icon={faPlus} /> New Request
+          <FontAwesomeIcon icon={faPlus} /> Permintaan Baru
         </Button>
       </div>
 
@@ -196,14 +215,12 @@ const BorrowingList: React.FC = () => {
           <div className="row">
             <div className="col-md-3">
               <Form.Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
-                <option value="">All Statuses</option>
-                <option value="Pending Approval">Pending Approval</option>
-                <option value="Approved">Approved (Ready to Use)</option>
-                <option value="Active">Active</option>
-                <option value="Pending Return">Pending Return</option>
-                <option value="Returned">Returned</option>
-                <option value="Rejected">Rejected</option>
-                <option value="Overdue">Overdue</option>
+                <option value="">Semua Status</option>
+                <option value="Requested">Menunggu Persetujuan</option>
+                <option value="Borrowed">Sedang Dipinjam</option>
+                <option value="Returned">Menunggu Verifikasi</option>
+                <option value="Done">Selesai</option>
+                <option value="Rejected">Ditolak</option>
               </Form.Select>
             </div>
           </div>
@@ -215,11 +232,12 @@ const BorrowingList: React.FC = () => {
           <Table hover responsive className="align-middle mb-0">
             <thead className="bg-light text-muted small">
               <tr>
-                <th className="px-4 py-3">ASSET</th>
-                <th className="py-3">BORROWER</th>
-                <th className="py-3">PERIOD</th>
+                <th className="px-4 py-3">NO</th>
+                <th className="py-3">ASET</th>
+                <th className="py-3">PEMINJAM</th>
+                <th className="py-3">PERIODE</th>
                 <th className="py-3">STATUS</th>
-                <th className="text-end px-4 py-3">ACTIONS</th>
+                <th className="text-end px-4 py-3">AKSI</th>
               </tr>
             </thead>
             <tbody>
@@ -227,52 +245,60 @@ const BorrowingList: React.FC = () => {
                 <SkeletonLoader type="table-row" count={5} />
               ) : data.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-0 border-0">
+                  <td colSpan={6} className="p-0 border-0">
                     <EmptyState 
                       icon={faRightLeft}
-                      title="No Borrowing Records" 
-                      description={isEmployee ? "You haven't requested any assets yet." : "There are no pending requests or active borrowings."}
-                      actionText="New Request"
+                      title="Tidak Ada Catatan Peminjaman" 
+                      description={isEmployee ? "Anda belum meminta aset apa pun." : "Tidak ada permintaan yang tertunda atau peminjaman aktif."}
+                      actionText="Permintaan Baru"
                       onAction={handleOpenRequest}
                     />
                   </td>
                 </tr>
               ) : (
-                data.map((item) => (
+                data.map((item, index) => (
                   <tr key={item.id}>
-                    <td className="px-4 py-3 fw-medium">{item.asset?.name || '-'}</td>
-                    <td className="py-3 text-muted">{item.user?.name || '-'}</td>
+                    <td className="px-4 py-3 text-muted">{(currentPage - 1) * 10 + index + 1}</td>
+                    <td className="py-3 fw-medium">
+                      {item.details?.map((d: any) => d.asset?.name).filter(Boolean).join(', ') || item.asset?.name || '-'}
+                    </td>
+                    <td className="py-3 text-muted">{item.requester?.name || item.user?.name || '-'}</td>
                     <td className="py-3 text-muted small">
-                      {item.start_date ? new Date(item.start_date).toLocaleDateString() : '-'} <br /> 
-                      to {item.end_date ? new Date(item.end_date).toLocaleDateString() : '-'}
+                      {item.request_date ? new Date(item.request_date).toLocaleDateString() : (item.start_date ? new Date(item.start_date).toLocaleDateString() : '-')} <br /> 
+                      s.d. {item.expected_return_date ? new Date(item.expected_return_date).toLocaleDateString() : (item.end_date ? new Date(item.end_date).toLocaleDateString() : '-')}
                     </td>
                     <td className="py-3">{getStatusBadge(item.status)}</td>
                     <td className="text-end px-4 py-3">
                       
                       {/* Approvals (Management/Admin) */}
-                      {item.status === 'Pending Approval' && isAdminOrManagement && (
+                      {['Requested', 'Pending Approval'].includes(item.status) && isAdminOrManagement && (
                         <>
-                          <Button variant="success" size="sm" className="me-2" onClick={() => approveBorrowing(item.id)}>
-                            <FontAwesomeIcon icon={faCheck} /> Approve
-                          </Button>
-                          <Button variant="danger" size="sm" onClick={() => { setSelectedId(item.id); setRejectReason(''); setShowRejectModal(true); }}>
-                            <FontAwesomeIcon icon={faXmark} /> Reject
-                          </Button>
+                          <button className="btn-action-edit me-2" onClick={() => { setApproveId(item.id); setShowApproveModal(true); }} title="Setujui">
+                            <FontAwesomeIcon icon={faCheck} />
+                          </button>
+                          <button className="btn-action-delete" onClick={() => { setSelectedId(item.id); setRejectReason(''); setShowRejectModal(true); }} title="Tolak">
+                            <FontAwesomeIcon icon={faXmark} />
+                          </button>
                         </>
                       )}
 
                       {/* Return Submission (Borrower) */}
-                      {['Active', 'Overdue'].includes(item.status) && (isEmployee || item.user_id === user?.id) && (
-                        <Button variant="outline-primary" size="sm" onClick={() => { setSelectedId(item.id); setReturnNotes(''); setShowSubmitReturnModal(true); }}>
-                          <FontAwesomeIcon icon={faReply} /> Return Asset
-                        </Button>
+                      {['Borrowed', 'Active', 'Approved', 'Overdue'].includes(item.status) && (isEmployee || item.user_id === user?.id) && (
+                        <button className="btn-action-view" onClick={() => { setSelectedId(item.id); setReturnNotes(''); setShowSubmitReturnModal(true); }} title="Kembalikan Aset">
+                          <FontAwesomeIcon icon={faReply} />
+                        </button>
                       )}
 
                       {/* Return Verification (Teknisi/Admin) */}
-                      {item.status === 'Pending Return' && isTeknisiOrAdmin && (
-                        <Button variant="info" size="sm" className="text-white" onClick={() => { setSelectedId(item.id); setVerifyForm({ condition: 'Good', notes: '' }); setShowReturnVerifyModal(true); }}>
-                          <FontAwesomeIcon icon={faClipboardCheck} /> Verify Return
-                        </Button>
+                      {['Returned', 'Pending Return'].includes(item.status) && isTeknisiOrAdmin && (
+                        <button className="btn-action-view" onClick={() => { 
+                          const detailId = item.details?.[0]?.return?.id || item.details?.[0]?.id || item.id;
+                          setSelectedId(detailId); 
+                          setVerifyForm({ condition: 'Good', notes: '' }); 
+                          setShowReturnVerifyModal(true); 
+                        }} title="Verifikasi Pengembalian">
+                          <FontAwesomeIcon icon={faClipboardCheck} />
+                        </button>
                       )}
 
                     </td>
@@ -289,38 +315,51 @@ const BorrowingList: React.FC = () => {
         )}
       </div>
 
+      {/* --- Modal: Approve Confirmation --- */}
+      <ConfirmModal
+        show={showApproveModal}
+        title="Setujui Peminjaman"
+        message="Apakah Anda yakin ingin menyetujui permintaan peminjaman aset ini?"
+        variant="success"
+        confirmText="Ya, Setujui"
+        cancelText="Batal"
+        loading={isProcessing}
+        onConfirm={confirmApprove}
+        onCancel={() => setShowApproveModal(false)}
+      />
+
       {/* --- Modal: Request Borrowing --- */}
       <Modal show={showRequestModal} onHide={() => setShowRequestModal(false)} backdrop="static" centered>
         <Form onSubmit={submitRequest}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold">Request Asset Borrowing</Modal.Title>
+            <Modal.Title className="h5 fw-bold">Minta Peminjaman Aset</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Select Available Asset</Form.Label>
+              <Form.Label className="small fw-medium">Pilih Aset yang Tersedia</Form.Label>
               <Form.Select required value={requestForm.asset_id} onChange={e => setRequestForm({...requestForm, asset_id: e.target.value})}>
-                <option value="">-- Select Asset --</option>
+                <option value="">-- Pilih Aset --</option>
                 {availableAssets.map(a => <option key={a.id} value={a.id}>{a.name} ({a.qr_code})</option>)}
               </Form.Select>
             </Form.Group>
             <div className="row mb-3">
               <Form.Group className="col-md-6">
-                <Form.Label className="small fw-medium">Start Date</Form.Label>
+                <Form.Label className="small fw-medium">Tanggal Mulai</Form.Label>
                 <Form.Control type="date" required value={requestForm.start_date} onChange={e => setRequestForm({...requestForm, start_date: e.target.value})} />
               </Form.Group>
               <Form.Group className="col-md-6">
-                <Form.Label className="small fw-medium">End Date</Form.Label>
+                <Form.Label className="small fw-medium">Tanggal Selesai</Form.Label>
                 <Form.Control type="date" required value={requestForm.end_date} onChange={e => setRequestForm({...requestForm, end_date: e.target.value})} />
               </Form.Group>
             </div>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Reason / Notes</Form.Label>
-              <Form.Control as="textarea" rows={2} value={requestForm.notes} onChange={e => setRequestForm({...requestForm, notes: e.target.value})} placeholder="Why do you need this asset?" />
+              <Form.Label className="small fw-medium">Alasan / Catatan</Form.Label>
+              <Form.Control as="textarea" rows={2} value={requestForm.notes} onChange={e => setRequestForm({...requestForm, notes: e.target.value})} placeholder="Mengapa Anda membutuhkan aset ini?" />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowRequestModal(false)} disabled={isProcessing}>Cancel</Button>
-            <Button variant="primary" type="submit" disabled={isProcessing}>{isProcessing ? 'Submitting...' : 'Submit Request'}</Button>
+            <Button variant="light" onClick={() => setShowRequestModal(false)} disabled={isProcessing}>Batal</Button>
+            <Button variant="primary" type="submit" disabled={isProcessing}>{isProcessing ? 'Mengajukan...' : 'Ajukan Permintaan'}</Button>
           </Modal.Footer>
         </Form>
       </Modal>
@@ -329,17 +368,17 @@ const BorrowingList: React.FC = () => {
       <Modal show={showRejectModal} onHide={() => setShowRejectModal(false)} centered>
         <Form onSubmit={submitReject}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold text-danger">Reject Request</Modal.Title>
+            <Modal.Title className="h5 fw-bold text-danger">Tolak Permintaan</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group>
-              <Form.Label className="small fw-medium">Rejection Reason</Form.Label>
-              <Form.Control as="textarea" rows={3} required value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="Please provide a reason for rejection..." />
+              <Form.Label className="small fw-medium">Alasan Penolakan</Form.Label>
+              <Form.Control as="textarea" rows={3} required value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="Berikan alasan penolakan..." />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowRejectModal(false)} disabled={isProcessing}>Cancel</Button>
-            <Button variant="danger" type="submit" disabled={isProcessing}>{isProcessing ? 'Processing...' : 'Confirm Reject'}</Button>
+            <Button variant="light" onClick={() => setShowRejectModal(false)} disabled={isProcessing}>Batal</Button>
+            <Button variant="danger" type="submit" disabled={isProcessing}>{isProcessing ? 'Memproses...' : 'Konfirmasi Tolak'}</Button>
           </Modal.Footer>
         </Form>
       </Modal>
@@ -348,18 +387,18 @@ const BorrowingList: React.FC = () => {
       <Modal show={showSubmitReturnModal} onHide={() => setShowSubmitReturnModal(false)} centered>
         <Form onSubmit={submitReturnRequest}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold">Return Asset</Modal.Title>
+            <Modal.Title className="h5 fw-bold">Kembalikan Aset</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group>
-              <Form.Label className="small fw-medium">Return Notes (Optional)</Form.Label>
-              <Form.Control as="textarea" rows={3} value={returnNotes} onChange={e => setReturnNotes(e.target.value)} placeholder="Any issues or notes during usage?" />
+              <Form.Label className="small fw-medium">Catatan Pengembalian (Opsional)</Form.Label>
+              <Form.Control as="textarea" rows={3} value={returnNotes} onChange={e => setReturnNotes(e.target.value)} placeholder="Ada masalah atau catatan selama penggunaan?" />
             </Form.Group>
-            <p className="text-muted small mt-3 mb-0">After submission, the asset must be physically returned to the technician for condition verification.</p>
+            <p className="text-muted small mt-3 mb-0">Setelah pengajuan, aset harus dikembalikan secara fisik kepada teknisi untuk verifikasi kondisi.</p>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowSubmitReturnModal(false)} disabled={isProcessing}>Cancel</Button>
-            <Button variant="primary" type="submit" disabled={isProcessing}>{isProcessing ? 'Processing...' : 'Submit Return'}</Button>
+            <Button variant="light" onClick={() => setShowSubmitReturnModal(false)} disabled={isProcessing}>Batal</Button>
+            <Button variant="primary" type="submit" disabled={isProcessing}>{isProcessing ? 'Memproses...' : 'Ajukan Pengembalian'}</Button>
           </Modal.Footer>
         </Form>
       </Modal>
@@ -368,26 +407,26 @@ const BorrowingList: React.FC = () => {
       <Modal show={showReturnVerifyModal} onHide={() => setShowReturnVerifyModal(false)} centered>
         <Form onSubmit={submitVerifyReturn}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold">Verify Asset Return</Modal.Title>
+            <Modal.Title className="h5 fw-bold">Verifikasi Pengembalian Aset</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Asset Condition Upon Return</Form.Label>
+              <Form.Label className="small fw-medium">Kondisi Aset Saat Dikembalikan</Form.Label>
               <Form.Select required value={verifyForm.condition} onChange={e => setVerifyForm({...verifyForm, condition: e.target.value})}>
-                <option value="Good">Good (Ready for next use)</option>
-                <option value="Fair">Fair (Wear and tear but usable)</option>
-                <option value="Poor">Poor (Needs attention)</option>
-                <option value="Broken">Broken (Requires maintenance)</option>
+                <option value="Good">Baik (Siap digunakan kembali)</option>
+                <option value="Fair">Cukup (Ada tanda pemakaian tapi masih bisa digunakan)</option>
+                <option value="Poor">Buruk (Perlu perhatian)</option>
+                <option value="Broken">Rusak (Memerlukan pemeliharaan)</option>
               </Form.Select>
             </Form.Group>
             <Form.Group>
-              <Form.Label className="small fw-medium">Verification Notes</Form.Label>
-              <Form.Control as="textarea" rows={3} value={verifyForm.notes} onChange={e => setVerifyForm({...verifyForm, notes: e.target.value})} placeholder="Note any missing components or new damage..." />
+              <Form.Label className="small fw-medium">Catatan Verifikasi</Form.Label>
+              <Form.Control as="textarea" rows={3} value={verifyForm.notes} onChange={e => setVerifyForm({...verifyForm, notes: e.target.value})} placeholder="Catat jika ada komponen yang hilang atau kerusakan baru..." />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowReturnVerifyModal(false)} disabled={isProcessing}>Cancel</Button>
-            <Button variant="info" className="text-white" type="submit" disabled={isProcessing}>{isProcessing ? 'Processing...' : 'Complete Verification'}</Button>
+            <Button variant="light" onClick={() => setShowReturnVerifyModal(false)} disabled={isProcessing}>Batal</Button>
+            <Button variant="info" className="text-white" type="submit" disabled={isProcessing}>{isProcessing ? 'Memproses...' : 'Selesaikan Verifikasi'}</Button>
           </Modal.Footer>
         </Form>
       </Modal>

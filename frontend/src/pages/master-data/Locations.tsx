@@ -37,7 +37,7 @@ const Locations: React.FC = () => {
         setMeta(res.meta || null);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to fetch locations');
+      toast.error(error.response?.data?.message || 'Gagal memuat daftar lokasi');
     } finally {
       setLoading(false);
     }
@@ -71,15 +71,15 @@ const Locations: React.FC = () => {
     try {
       if (isEdit && currentId) {
         await LocationService.update(currentId, formData);
-        toast.success('Location updated successfully');
+        toast.success('Lokasi berhasil diubah');
       } else {
         await LocationService.create(formData);
-        toast.success('Location created successfully');
+        toast.success('Lokasi berhasil ditambahkan');
       }
       setShowModal(false);
       fetchData(currentPage);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to save location');
+      toast.error(error.response?.data?.message || 'Gagal menyimpan lokasi');
     } finally {
       setIsSaving(false);
     }
@@ -95,7 +95,7 @@ const Locations: React.FC = () => {
     setIsDeleting(true);
     try {
       await LocationService.delete(deleteId);
-      toast.success('Location deleted successfully');
+      toast.success('Lokasi berhasil dihapus');
       setShowConfirm(false);
       if (data.length === 1 && currentPage > 1) {
         setCurrentPage(currentPage - 1);
@@ -103,7 +103,7 @@ const Locations: React.FC = () => {
         fetchData(currentPage);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to delete location');
+      toast.error(error.response?.data?.message || 'Gagal menghapus lokasi');
     } finally {
       setIsDeleting(false);
     }
@@ -113,11 +113,11 @@ const Locations: React.FC = () => {
     <div className="container-fluid p-0">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Locations</h4>
-          <p className="text-muted small mb-0">Manage physical asset locations.</p>
+          <h4 className="fw-bold mb-1">Lokasi</h4>
+          <p className="text-muted small mb-0">Kelola lokasi fisik aset.</p>
         </div>
         <Button variant="primary" className="btn-primary-custom text-white d-flex align-items-center gap-2" onClick={handleOpenAdd}>
-          <FontAwesomeIcon icon={faPlus} /> New Location
+          <FontAwesomeIcon icon={faPlus} /> Tambah Lokasi
         </Button>
       </div>
 
@@ -125,14 +125,14 @@ const Locations: React.FC = () => {
         <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
           <div className="d-flex align-items-center gap-3">
             <h5 className="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Locations
+              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Lokasi
             </h5>
             <Badge bg="primary" className="bg-opacity-10 text-primary px-3 py-2 fw-semibold border-0" style={{ borderRadius: '15px' }}>
               Total: {meta?.total ?? data.length}
             </Badge>
           </div>
           <div className="d-flex gap-3">
-            <InputGroup style={{ width: '250px' }}>
+            <InputGroup style={{ width: '250px' }} className="search-input-group">
               <InputGroup.Text className="bg-white border-end-0 text-muted" style={{ borderRadius: '15px 0 0 15px' }}>
                 <FontAwesomeIcon icon={faSearch} />
               </InputGroup.Text>
@@ -145,7 +145,7 @@ const Locations: React.FC = () => {
               />
             </InputGroup>
             <Button variant="outline-secondary" className="btn-refresh-custom d-flex align-items-center gap-2 px-3" onClick={() => fetchData(currentPage)}>
-              <FontAwesomeIcon icon={faSync} className={loading ? 'fa-spin' : ''} /> Refresh
+              <FontAwesomeIcon icon={faSync} className={loading ? 'fa-spin' : ''} /> Muat Ulang
             </Button>
           </div>
         </div>
@@ -154,8 +154,8 @@ const Locations: React.FC = () => {
             <thead className="bg-light text-muted" style={{ fontSize: '0.75rem' }}>
               <tr>
                 <th className="px-4 py-3 fw-bold">NO</th>
-                <th className="py-3 fw-bold">NAME</th>
-                <th className="py-3 fw-bold">ADDRESS</th>
+                <th className="py-3 fw-bold">NAMA</th>
+                <th className="py-3 fw-bold">ALAMAT</th>
                 <th className="text-end px-4 py-3 fw-bold">AKSI</th>
               </tr>
             </thead>
@@ -167,8 +167,8 @@ const Locations: React.FC = () => {
                   <td colSpan={4} className="p-0 border-0">
                     <EmptyState 
                       icon={faDatabase}
-                      title="No Locations Found" 
-                      description={searchTerm ? `No results match "${searchTerm}"` : "Get started by adding your first location."}
+                      title="Lokasi Tidak Ditemukan" 
+                      description={searchTerm ? `Tidak ada hasil untuk "${searchTerm}"` : "Mulai dengan menambahkan lokasi pertama Anda."}
                     />
                   </td>
                 </tr>
@@ -206,34 +206,34 @@ const Locations: React.FC = () => {
       <Modal show={showModal} onHide={() => setShowModal(false)} centered backdrop="static">
         <Form onSubmit={handleSubmit}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold">{isEdit ? 'Edit Location' : 'New Location'}</Modal.Title>
+            <Modal.Title className="h5 fw-bold">{isEdit ? 'Ubah Lokasi' : 'Tambah Lokasi'}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Location Name</Form.Label>
+              <Form.Label className="small fw-medium">Nama Lokasi</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="e.g. Server Room 1"
+                placeholder="cth. Ruang Server 1"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
               />
             </Form.Group>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Address</Form.Label>
+              <Form.Label className="small fw-medium">Alamat</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={3}
-                placeholder="Location details or address"
+                placeholder="Detail lokasi atau alamat"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
               />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Cancel</Button>
+            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Batal</Button>
             <Button variant="primary" type="submit" className="btn-primary-custom text-white" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save'}
+              {isSaving ? 'Menyimpan...' : 'Simpan'}
             </Button>
           </Modal.Footer>
         </Form>
@@ -241,8 +241,8 @@ const Locations: React.FC = () => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Delete Location"
-        message="Are you sure you want to delete this location?"
+        title="Hapus Lokasi"
+        message="Apakah Anda yakin ingin menghapus lokasi ini?"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowConfirm(false)}
         loading={isDeleting}

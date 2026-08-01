@@ -37,7 +37,7 @@ const Suppliers: React.FC = () => {
         setMeta(res.meta || null);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to fetch suppliers');
+      toast.error(error.response?.data?.message || 'Gagal memuat daftar pemasok');
     } finally {
       setLoading(false);
     }
@@ -71,15 +71,15 @@ const Suppliers: React.FC = () => {
     try {
       if (isEdit && currentId) {
         await SupplierService.update(currentId, formData);
-        toast.success('Supplier updated successfully');
+        toast.success('Pemasok berhasil diubah');
       } else {
         await SupplierService.create(formData);
-        toast.success('Supplier created successfully');
+        toast.success('Pemasok berhasil ditambahkan');
       }
       setShowModal(false);
       fetchData(currentPage);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to save supplier');
+      toast.error(error.response?.data?.message || 'Gagal menyimpan pemasok');
     } finally {
       setIsSaving(false);
     }
@@ -95,7 +95,7 @@ const Suppliers: React.FC = () => {
     setIsDeleting(true);
     try {
       await SupplierService.delete(deleteId);
-      toast.success('Supplier deleted successfully');
+      toast.success('Pemasok berhasil dihapus');
       setShowConfirm(false);
       if (data.length === 1 && currentPage > 1) {
         setCurrentPage(currentPage - 1);
@@ -103,7 +103,7 @@ const Suppliers: React.FC = () => {
         fetchData(currentPage);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to delete supplier');
+      toast.error(error.response?.data?.message || 'Gagal menghapus pemasok');
     } finally {
       setIsDeleting(false);
     }
@@ -113,11 +113,11 @@ const Suppliers: React.FC = () => {
     <div className="container-fluid p-0">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Suppliers</h4>
-          <p className="text-muted small mb-0">Manage asset vendors and suppliers.</p>
+          <h4 className="fw-bold mb-1">Pemasok</h4>
+          <p className="text-muted small mb-0">Kelola vendor dan pemasok aset.</p>
         </div>
         <Button variant="primary" className="btn-primary-custom text-white d-flex align-items-center gap-2" onClick={handleOpenAdd}>
-          <FontAwesomeIcon icon={faPlus} /> New Supplier
+          <FontAwesomeIcon icon={faPlus} /> Tambah Pemasok
         </Button>
       </div>
 
@@ -125,19 +125,19 @@ const Suppliers: React.FC = () => {
         <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
           <div className="d-flex align-items-center gap-3">
             <h5 className="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Suppliers
+              <FontAwesomeIcon icon={faDatabase} className="text-primary" /> Pemasok
             </h5>
             <Badge bg="primary" className="bg-opacity-10 text-primary px-3 py-2 fw-semibold border-0" style={{ borderRadius: '15px' }}>
               Total: {meta?.total ?? data.length}
             </Badge>
           </div>
           <div className="d-flex gap-3">
-            <InputGroup style={{ width: '250px' }}>
+            <InputGroup style={{ width: '250px' }} className="search-input-group">
               <InputGroup.Text className="bg-white border-end-0 text-muted" style={{ borderRadius: '15px 0 0 15px' }}>
                 <FontAwesomeIcon icon={faSearch} />
               </InputGroup.Text>
               <Form.Control
-                placeholder="Cari supplier..."
+                placeholder="Cari pemasok..."
                 className="border-start-0 ps-0"
                 style={{ boxShadow: 'none', borderRadius: '0 15px 15px 0' }}
                 value={searchTerm}
@@ -145,7 +145,7 @@ const Suppliers: React.FC = () => {
               />
             </InputGroup>
             <Button variant="outline-secondary" className="btn-refresh-custom d-flex align-items-center gap-2 px-3" onClick={() => fetchData(currentPage)}>
-              <FontAwesomeIcon icon={faSync} className={loading ? 'fa-spin' : ''} /> Refresh
+              <FontAwesomeIcon icon={faSync} className={loading ? 'fa-spin' : ''} /> Muat Ulang
             </Button>
           </div>
         </div>
@@ -154,8 +154,8 @@ const Suppliers: React.FC = () => {
             <thead className="bg-light text-muted" style={{ fontSize: '0.75rem' }}>
               <tr>
                 <th className="px-4 py-3 fw-bold">NO</th>
-                <th className="py-3 fw-bold">NAME</th>
-                <th className="py-3 fw-bold">CONTACT INFO</th>
+                <th className="py-3 fw-bold">NAMA</th>
+                <th className="py-3 fw-bold">INFO KONTAK</th>
                 <th className="text-end px-4 py-3 fw-bold">AKSI</th>
               </tr>
             </thead>
@@ -167,8 +167,8 @@ const Suppliers: React.FC = () => {
                   <td colSpan={4} className="p-0 border-0">
                     <EmptyState 
                       icon={faDatabase}
-                      title="No Suppliers Found" 
-                      description={searchTerm ? `No results match "${searchTerm}"` : "Get started by adding your first supplier."}
+                      title="Pemasok Tidak Ditemukan" 
+                      description={searchTerm ? `Tidak ada hasil untuk "${searchTerm}"` : "Mulai dengan menambahkan pemasok pertama Anda."}
                     />
                   </td>
                 </tr>
@@ -206,11 +206,11 @@ const Suppliers: React.FC = () => {
       <Modal show={showModal} onHide={() => setShowModal(false)} centered backdrop="static">
         <Form onSubmit={handleSubmit}>
           <Modal.Header closeButton>
-            <Modal.Title className="h5 fw-bold">{isEdit ? 'Edit Supplier' : 'New Supplier'}</Modal.Title>
+            <Modal.Title className="h5 fw-bold">{isEdit ? 'Ubah Pemasok' : 'Tambah Pemasok'}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Supplier Name</Form.Label>
+              <Form.Label className="small fw-medium">Nama Pemasok</Form.Label>
               <Form.Control
                 type="text"
                 placeholder="e.g. PT Mitra Informatika"
@@ -220,29 +220,29 @@ const Suppliers: React.FC = () => {
               />
             </Form.Group>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Contact Info</Form.Label>
+              <Form.Label className="small fw-medium">Info Kontak</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="Email or Phone Number"
+                placeholder="Email atau Nomor Telepon"
                 value={formData.contactInfo}
                 onChange={(e) => setFormData({ ...formData, contactInfo: e.target.value })}
               />
             </Form.Group>
             <Form.Group className="mb-3">
-              <Form.Label className="small fw-medium">Address</Form.Label>
+              <Form.Label className="small fw-medium">Alamat</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={3}
-                placeholder="Full address"
+                placeholder="Alamat lengkap"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
               />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Cancel</Button>
+            <Button variant="light" onClick={() => setShowModal(false)} disabled={isSaving}>Batal</Button>
             <Button variant="primary" type="submit" className="btn-primary-custom text-white" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save'}
+              {isSaving ? 'Menyimpan...' : 'Simpan'}
             </Button>
           </Modal.Footer>
         </Form>
@@ -250,8 +250,8 @@ const Suppliers: React.FC = () => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Delete Supplier"
-        message="Are you sure you want to delete this supplier?"
+        title="Hapus Pemasok"
+        message="Apakah Anda yakin ingin menghapus pemasok ini?"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowConfirm(false)}
         loading={isDeleting}

@@ -4,38 +4,38 @@ export const getRoleMenus = (roleName?: string) => {
   const menus = [];
 
   if (['Administrator', 'Admin', 'Manajemen'].includes(roleName || '')) {
-    menus.push({ name: 'Dashboard', path: '/dashboard', icon: faChartPie });
+    menus.push({ name: 'Dasbor', path: '/dashboard', icon: faChartPie });
   }
   
   if (['Administrator', 'Admin'].includes(roleName || '')) {
     menus.push({ 
-      name: 'Master Data', 
+      name: 'Data Master', 
       path: '#', // Prevents navigation
       icon: faDatabase,
       subMenu: [
-        { name: 'Categories', path: '/master-data/categories' },
-        { name: 'Brands', path: '/master-data/brands' },
-        { name: 'Suppliers', path: '/master-data/suppliers' },
-        { name: 'Locations', path: '/master-data/locations' },
-        { name: 'Departments', path: '/master-data/departments' }
+        { name: 'Kategori', path: '/master-data/categories' },
+        { name: 'Merek', path: '/master-data/brands' },
+        { name: 'Pemasok', path: '/master-data/suppliers' },
+        { name: 'Lokasi', path: '/master-data/locations' },
+        { name: 'Departemen', path: '/master-data/departments' }
       ]
     });
   }
 
   if (['Administrator', 'Admin', 'Staff Inventaris'].includes(roleName || '')) {
-    menus.push({ name: 'Assets', path: '/assets', icon: faLaptop });
+    menus.push({ name: 'Aset', path: '/assets', icon: faLaptop });
   }
 
   if (['Administrator', 'Admin', 'Staff Inventaris', 'Manajemen', 'Karyawan'].includes(roleName || '')) {
-    menus.push({ name: 'Borrowings', path: '/borrowings', icon: faRightLeft });
+    menus.push({ name: 'Peminjaman', path: '/borrowings', icon: faRightLeft });
   }
 
   if (['Administrator', 'Admin', 'Teknisi'].includes(roleName || '')) {
-    menus.push({ name: 'Maintenance', path: '/maintenance', icon: faTools });
+    menus.push({ name: 'Pemeliharaan', path: '/maintenance', icon: faTools });
   }
 
   if (['Administrator', 'Admin', 'Manajemen'].includes(roleName || '')) {
-    menus.push({ name: 'Reports', path: '/reports', icon: faFileLines });
+    menus.push({ name: 'Laporan', path: '/reports', icon: faFileLines });
   }
 
   return menus;
